@@ -375,7 +375,7 @@
           --chatmd-user-fg: #374151;
           --chatmd-ai-bg: #ececec;
           --chatmd-ai-fg: #171717;
-          --chatmd-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+          --chatmd-shadow: 0 22px 54px -14px rgba(15, 23, 42, 0.12), 0 4px 14px rgba(15, 23, 42, 0.05);
           --chatmd-toast-bg: #1f1f1f;
           --chatmd-toast-fg: #ffffff;
           --chatmd-radius-panel: 16px;
@@ -421,7 +421,7 @@
           --chatmd-user-fg: #dcdcdc;
           --chatmd-ai-bg: rgba(255, 255, 255, 0.15);
           --chatmd-ai-fg: #ffffff;
-          --chatmd-shadow: 0 12px 36px rgba(0, 0, 0, 0.44);
+          --chatmd-shadow: 0 26px 64px -12px rgba(0, 0, 0, 0.56), 0 6px 18px rgba(0, 0, 0, 0.34);
           --chatmd-toast-bg: #ffffff;
           --chatmd-toast-fg: #0d0d0d;
         }
@@ -462,7 +462,7 @@
           --chatmd-user-fg: #1f1f1f;
           --chatmd-ai-bg: #d3e3fd;
           --chatmd-ai-fg: #041e49;
-          --chatmd-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+          --chatmd-shadow: 0 22px 54px -14px rgba(15, 23, 42, 0.12), 0 4px 14px rgba(15, 23, 42, 0.05);
           --chatmd-toast-bg: #303030;
           --chatmd-toast-fg: #f2f2f2;
           --chatmd-radius-panel: 20px;
@@ -506,7 +506,7 @@
           --chatmd-user-fg: #e3e3e3;
           --chatmd-ai-bg: rgba(0, 74, 119, 0.65);
           --chatmd-ai-fg: #c2e7ff;
-          --chatmd-shadow: 0 12px 36px rgba(0, 0, 0, 0.44);
+          --chatmd-shadow: 0 26px 64px -12px rgba(0, 0, 0, 0.56), 0 6px 18px rgba(0, 0, 0, 0.34);
           --chatmd-toast-bg: #e3e3e3;
           --chatmd-toast-fg: #1e1f20;
         }
@@ -796,17 +796,19 @@
           min-height: 152px;
           max-height: 300px;
           overflow-y: auto;
-          border: 1px solid var(--chatmd-border);
-          border-radius: var(--chatmd-radius-control);
-          background: var(--chatmd-list-bg);
-          margin-bottom: 12px;
+          margin: 0 -16px 14px;
+          border: none;
+          border-top: 1px solid var(--chatmd-divider);
+          border-bottom: 1px solid var(--chatmd-divider);
+          border-radius: 0;
+          background: transparent;
         }
 
         .chatmd-item {
           display: flex;
           align-items: flex-start;
-          gap: 10px;
-          padding: 9px 11px;
+          gap: 11px;
+          padding: 11px 16px;
           border-bottom: 1px solid var(--chatmd-divider);
           transition: background-color 0.12s ease;
         }

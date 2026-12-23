@@ -6,30 +6,72 @@
   <title>ChatMD — 一键把 Gemini 和 ChatGPT 对话保存为 Markdown</title>
   <meta name="description" content="免费开源的浏览器扩展，原生融入 Gemini 与 ChatGPT 网页顶栏，无损保留 LaTeX 数学公式与代码块，本地离线导出清爽的 Markdown 笔记。" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('chatmd_site_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg: #ffffff;
-      --bg-soft: #f8fafc;
-      --ice: #dcebfee0;
-      --ice-solid: #dcebfe;
-      --ice-tint: #eff6ff;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #eef0f4;
+      --surface-hover: #f1f3f6;
+      --ink: #111318;
+      --ink-secondary: #64748b;
+      --ink-muted: #94a3b8;
       --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-ring: rgba(37, 99, 235, 0.2);
-      --ink: #0f172a;
-      --ink-secondary: #475569;
-      --ink-muted: #64748b;
+      --accent-soft: #eff6ff;
+      --cta-bg: #111318;
+      --cta-hover: #262a33;
+      --cta-fg: #ffffff;
       --border: rgba(15, 23, 42, 0.08);
       --border-strong: rgba(15, 23, 42, 0.14);
-      --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-stage: 0 24px 60px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(15, 23, 42, 0.05);
-      --radius-lg: 20px;
-      --radius-md: 14px;
+      --header-scrolled: rgba(246, 247, 249, 0.86);
+      --stage-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.10), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --stage-border: rgba(15, 23, 42, 0.06);
+      --diagram-bg: #f6f7f9;
+      --diagram-card: #ffffff;
+      --diagram-bar: #eef0f4;
+      --diagram-folder: #dcebfe;
+      --diagram-drop: #eff6ff;
+      --radius-lg: 18px;
+      --radius-md: 12px;
       --radius-pill: 9999px;
-      --text-heading: 1.75rem;
+      --text-heading: 1.625rem;
       --text-body: 1rem;
       --text-sm: 0.875rem;
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --theme-ease: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b0c0f;
+      --surface: #13151a;
+      --surface-subtle: #1b1e25;
+      --surface-hover: #1f232c;
+      --ink: #f1f5f9;
+      --ink-secondary: #94a3b8;
+      --ink-muted: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --cta-bg: #f1f5f9;
+      --cta-hover: #ffffff;
+      --cta-fg: #0b0c0f;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --header-scrolled: rgba(11, 12, 15, 0.84);
+      --stage-shadow: 0 28px 72px -14px rgba(0, 0, 0, 0.72), 0 6px 20px rgba(0, 0, 0, 0.45);
+      --stage-border: rgba(255, 255, 255, 0.10);
+      --diagram-bg: #0f1116;
+      --diagram-card: #181b22;
+      --diagram-bar: #222631;
+      --diagram-folder: rgba(96, 165, 250, 0.2);
+      --diagram-drop: rgba(96, 165, 250, 0.1);
     }
 
     * {
@@ -49,8 +91,9 @@
       background: var(--bg);
       color: var(--ink);
       font-size: var(--text-body);
-      line-height: 1.65;
+      line-height: 1.68;
       overflow-x: hidden;
+      transition: background-color var(--theme-ease), color var(--theme-ease);
     }
 
     a {
@@ -65,9 +108,15 @@
 
     .container {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1040px;
       margin: 0 auto;
       padding: 0 24px;
+    }
+
+    .axis {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
     }
 
     /* ===== Top Header ===== */
@@ -82,15 +131,15 @@
       align-items: center;
       background: transparent;
       border-bottom: 1px solid transparent;
-      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                  backdrop-filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background-color var(--theme-ease),
+                  border-color var(--theme-ease),
+                  backdrop-filter var(--theme-ease);
     }
 
     .site-header.scrolled {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--header-scrolled);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom-color: var(--border);
     }
 
@@ -105,22 +154,28 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.125rem;
+      font-size: 1.0625rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
     }
 
     .brand img {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 7px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 22px;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 22px;
       font-size: var(--text-sm);
       font-weight: 500;
       color: var(--ink-secondary);
@@ -134,24 +189,60 @@
       color: var(--ink);
     }
 
-    /* ===== Hero ===== */
+    .theme-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--theme-ease), color var(--theme-ease), border-color var(--theme-ease);
+    }
+
+    .theme-toggle:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .theme-toggle .icon-sun {
+      display: none;
+    }
+
+    html[data-theme="dark"] .theme-toggle .icon-sun {
+      display: block;
+    }
+
+    html[data-theme="dark"] .theme-toggle .icon-moon {
+      display: none;
+    }
+
+    /* ===== Quiet Full-Screen Hero ===== */
     .hero {
-      position: relative;
-      padding: 132px 0 64px;
-      background:
-        radial-gradient(960px 460px at 50% -60px, var(--ice-solid) 0%, rgba(220, 235, 254, 0.42) 48%, rgba(255, 255, 255, 0) 82%),
-        linear-gradient(180deg, #f8fafc 0%, #ffffff 62%);
+      min-height: clamp(640px, 92svh, 920px);
+      padding: 132px 0 96px;
+      display: flex;
+      align-items: center;
       text-align: center;
     }
 
+    .hero-inner {
+      width: 100%;
+    }
+
     .hero-title {
-      font-size: clamp(1.75rem, 3.9vw, 3.1rem);
-      font-weight: 750;
-      line-height: 1.22;
-      letter-spacing: -0.03em;
+      font-size: clamp(1.8rem, 3.85vw, 3.15rem);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.032em;
       color: var(--ink);
       max-width: 920px;
-      margin: 0 auto 18px;
+      margin: 0 auto 22px;
     }
 
     .hero-line {
@@ -161,10 +252,9 @@
     .hero-sub {
       font-size: var(--text-body);
       color: var(--ink-secondary);
-      max-width: 640px;
-      margin: 0 auto 30px;
-      line-height: 1.7;
-      text-wrap: balance;
+      max-width: 680px;
+      margin: 0 auto 38px;
+      line-height: 1.75;
     }
 
     .hero-actions {
@@ -176,9 +266,55 @@
       margin-bottom: 16px;
     }
 
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 48px;
+      padding: 0 28px;
+      border-radius: var(--radius-pill);
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      font-size: var(--text-body);
+      font-weight: 600;
+      transition: background-color var(--theme-ease), color var(--theme-ease), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-primary:hover {
+      background: var(--cta-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 48px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: var(--text-body);
+      font-weight: 500;
+      transition: background-color var(--theme-ease), border-color var(--theme-ease);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface);
+      border-color: var(--ink-muted);
+    }
+
     .download-hint {
       min-height: 24px;
-      margin: 0 auto 16px;
+      margin: 0 auto 22px;
       font-size: var(--text-sm);
       font-weight: 500;
       color: var(--accent);
@@ -193,54 +329,6 @@
       transform: translateY(0);
     }
 
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      height: 48px;
-      padding: 0 26px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      color: #ffffff;
-      font-size: var(--text-body);
-      font-weight: 600;
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.24);
-      transition: background-color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.3);
-    }
-
-    .btn-primary:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 4px var(--accent-ring);
-    }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 48px;
-      padding: 0 22px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      font-size: var(--text-body);
-      font-weight: 500;
-      transition: background-color 160ms ease, border-color 160ms ease;
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-soft);
-      border-color: rgba(15, 23, 42, 0.24);
-    }
-
     .trust-row {
       display: flex;
       align-items: center;
@@ -253,32 +341,26 @@
     }
 
     .trust-dot {
-      color: #cbd5e1;
+      opacity: 0.45;
       user-select: none;
     }
 
-    /* ===== Preview Stage ===== */
+    /* ===== Generous Section Spacing ===== */
     .section {
-      padding: 72px 0;
-    }
-
-    .section-soft {
-      background: var(--bg-soft);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      padding: 118px 0;
     }
 
     .section-head {
       text-align: center;
-      max-width: 640px;
-      margin: 0 auto 36px;
+      max-width: 600px;
+      margin: 0 auto 44px;
     }
 
     .section-head h2 {
       font-size: var(--text-heading);
       font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.28;
+      letter-spacing: -0.028em;
+      line-height: 1.3;
       color: var(--ink);
       margin-bottom: 10px;
     }
@@ -288,10 +370,11 @@
       color: var(--ink-secondary);
     }
 
+    /* ===== Unboxed Atmospheric Preview Stage ===== */
     .preview-controls {
       display: flex;
       justify-content: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
     .segmented {
@@ -299,9 +382,10 @@
       grid-template-columns: 1fr 1fr;
       padding: 4px;
       border-radius: var(--radius-pill);
-      background: #eef2f6;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       gap: 4px;
+      transition: background-color var(--theme-ease), border-color var(--theme-ease);
     }
 
     .seg-tab {
@@ -311,7 +395,7 @@
       font-family: inherit;
       font-size: var(--text-sm);
       font-weight: 600;
-      padding: 9px 22px;
+      padding: 8px 22px;
       border-radius: var(--radius-pill);
       cursor: pointer;
       transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -320,62 +404,20 @@
     }
 
     .seg-tab[aria-selected="true"] {
-      background: #ffffff;
+      background: var(--surface);
       color: var(--ink);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    }
-
-    .stage-frame {
-      background: #ffffff;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow-stage);
-      overflow: hidden;
-    }
-
-    .stage-chrome {
-      height: 40px;
-      padding: 0 16px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .chrome-dots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .chrome-dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #cbd5e1;
-    }
-
-    .chrome-url {
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      padding: 2px 14px;
-      line-height: 1.5;
-    }
-
-    .chrome-spacer {
-      width: 44px;
     }
 
     .stage-viewport {
       position: relative;
       aspect-ratio: 16 / 10;
-      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--stage-border);
+      background: var(--surface);
+      box-shadow: var(--stage-shadow);
       overflow: hidden;
+      transition: box-shadow var(--theme-ease), border-color var(--theme-ease);
     }
 
     .stage-img {
@@ -396,86 +438,95 @@
 
     .stage-caption {
       text-align: center;
-      margin-top: 18px;
+      margin-top: 22px;
       font-size: var(--text-sm);
       color: var(--ink-secondary);
     }
 
-    /* ===== Bento Features ===== */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .bento-card {
-      background: #ffffff;
+    /* ===== Unified Architectural 1px Hairline Grids (840px axis) ===== */
+    .arch-box {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 28px;
-      box-shadow: var(--shadow-card);
-      transition: border-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      transition: background-color var(--theme-ease), border-color var(--theme-ease);
     }
 
-    .bento-card:hover {
-      border-color: rgba(37, 99, 235, 0.22);
-      transform: translateY(-2px);
+    /* 2x2 Hairline Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
     }
 
-    .bento-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--ice-tint);
-      color: var(--accent);
+    .feature-cell {
+      background: var(--surface);
+      padding: 36px 34px;
+      transition: background-color var(--theme-ease);
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      transition: background-color var(--theme-ease), color var(--theme-ease);
     }
 
-    .bento-card h3 {
+    .feature-cell h3 {
       font-size: var(--text-body);
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink);
       margin-bottom: 8px;
+      letter-spacing: -0.01em;
     }
 
-    .bento-card p {
+    .feature-cell p {
       font-size: var(--text-sm);
       color: var(--ink-secondary);
-      line-height: 1.65;
+      line-height: 1.7;
     }
 
-    /* ===== 3-Step Install Guide ===== */
-    .steps-list {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      max-width: 820px;
-      margin: 0 auto;
+    .feature-cell code,
+    .step-body code,
+    .faq-answer code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-subtle);
+      border-radius: 5px;
+      padding: 1px 6px;
+      color: var(--ink);
     }
 
-    .step-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 26px 28px;
-      box-shadow: var(--shadow-card);
+    /* 3-Step Hairline Stack */
+    .step-row {
+      padding: 32px 34px;
       display: grid;
-      grid-template-columns: 40px minmax(0, 1fr);
-      gap: 18px;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
+      border-bottom: 1px solid var(--border);
+      transition: border-color var(--theme-ease);
+    }
+
+    .step-row:last-child {
+      border-bottom: none;
     }
 
     .step-num {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: var(--ice-solid);
-      color: var(--accent);
-      font-size: var(--text-body);
-      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
@@ -485,47 +536,47 @@
 
     .step-body h3 {
       font-size: var(--text-body);
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink);
       margin-bottom: 6px;
+      letter-spacing: -0.01em;
     }
 
     .step-body p {
       font-size: var(--text-sm);
       color: var(--ink-secondary);
-      line-height: 1.65;
+      line-height: 1.7;
     }
 
     .copy-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 16px;
     }
 
     .copy-pill {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 6px 6px 6px 14px;
+      padding: 5px 5px 5px 14px;
       border-radius: var(--radius-pill);
-      background: var(--bg-soft);
+      background: var(--bg);
       border: 1px solid var(--border-strong);
       color: var(--ink);
       font-family: inherit;
       font-size: var(--text-sm);
       cursor: pointer;
-      transition: border-color 160ms ease, background-color 160ms ease;
+      transition: border-color 160ms ease, background-color var(--theme-ease);
     }
 
     .copy-pill:hover {
       border-color: var(--accent);
-      background: var(--ice-tint);
     }
 
     .copy-pill:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 3px var(--accent-ring);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .copy-pill-addr {
@@ -536,63 +587,52 @@
     .copy-pill-action {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
       padding: 4px 12px;
       border-radius: var(--radius-pill);
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--accent);
+      color: var(--ink);
       font-weight: 600;
       font-size: var(--text-sm);
-      transition: background-color 150ms ease, color 150ms ease;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
 
     .copy-pill.copied .copy-pill-action {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
+      background: var(--cta-bg);
+      border-color: var(--cta-bg);
+      color: var(--cta-fg);
     }
 
     .drag-visual {
-      margin-top: 16px;
+      margin-top: 20px;
       border-radius: var(--radius-md);
-      background: var(--bg-soft);
+      background: var(--diagram-bg);
       border: 1px solid var(--border);
       padding: 18px;
       display: flex;
       justify-content: center;
+      transition: background-color var(--theme-ease), border-color var(--theme-ease);
     }
 
     .drag-visual svg {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       height: auto;
     }
 
-    /* ===== FAQ ===== */
-    .faq-list {
-      max-width: 760px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    /* ===== Minimal Hairline FAQ ===== */
     .faq-item {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      transition: border-color 160ms ease;
+      border-bottom: 1px solid var(--border);
+      transition: border-color var(--theme-ease);
     }
 
-    .faq-item[open] {
-      border-color: rgba(37, 99, 235, 0.24);
+    .faq-item:last-child {
+      border-bottom: none;
     }
 
     .faq-item summary {
       list-style: none;
-      padding: 18px 22px;
+      padding: 22px 28px;
       font-size: var(--text-body);
       font-weight: 600;
       color: var(--ink);
@@ -611,27 +651,29 @@
     .faq-chevron {
       color: var(--ink-muted);
       flex-shrink: 0;
-      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
     }
 
     .faq-item[open] .faq-chevron {
       transform: rotate(180deg);
-      color: var(--accent);
+      color: var(--ink);
     }
 
     .faq-answer {
-      padding: 0 22px 18px;
+      padding: 0 28px 22px;
       font-size: var(--text-sm);
       color: var(--ink-secondary);
-      line-height: 1.7;
+      line-height: 1.75;
     }
 
-    /* ===== Footer ===== */
+    /* ===== Minimal Footer + Ghost Watermark ===== */
     .site-footer {
       border-top: 1px solid var(--border);
-      padding: 32px 0;
+      padding: 40px 0 0;
       font-size: var(--text-sm);
       color: var(--ink-muted);
+      overflow: hidden;
+      transition: border-color var(--theme-ease);
     }
 
     .footer-inner {
@@ -640,12 +682,14 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
+      margin-bottom: 24px;
     }
 
     .footer-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      flex-wrap: wrap;
+      gap: 22px;
     }
 
     .footer-links a {
@@ -656,10 +700,25 @@
       color: var(--ink);
     }
 
+    .ghost-watermark {
+      text-align: center;
+      font-size: clamp(4.5rem, 16vw, 12.5rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 0.82;
+      color: var(--ink);
+      opacity: 0.035;
+      user-select: none;
+      pointer-events: none;
+      padding-top: 10px;
+      transform: translateY(14%);
+    }
+
     /* ===== Responsive ===== */
     @media (max-width: 768px) {
       .hero {
-        padding: 108px 0 48px;
+        min-height: auto;
+        padding: 120px 0 72px;
       }
 
       .hero-line {
@@ -667,25 +726,26 @@
       }
 
       .section {
-        padding: 56px 0;
+        padding: 76px 0;
       }
 
+      .header-right,
       .nav-links {
-        gap: 16px;
+        gap: 14px;
       }
 
-      .bento-grid {
+      .features-grid {
         grid-template-columns: 1fr;
       }
 
-      .step-card {
+      .feature-cell {
+        padding: 26px 22px;
+      }
+
+      .step-row {
         grid-template-columns: 1fr;
         gap: 12px;
-        padding: 22px 20px;
-      }
-
-      .chrome-spacer {
-        display: none;
+        padding: 24px 22px;
       }
 
       .copy-pills {
@@ -695,6 +755,14 @@
 
       .copy-pill {
         justify-content: space-between;
+      }
+
+      .faq-item summary {
+        padding: 18px 20px;
+      }
+
+      .faq-answer {
+        padding: 0 20px 18px;
       }
     }
 
@@ -713,21 +781,35 @@
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a href="#" class="brand" aria-label="ChatMD 首页">
-        <img src="assets/icon.svg" alt="ChatMD Logo" width="30" height="30" />
+        <img src="assets/icon.svg" alt="ChatMD Logo" width="28" height="28" />
         <span>ChatMD</span>
       </a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#preview">效果预览</a>
-        <a href="#install">安装指南</a>
-        <a href="https://github.com/Emrysien/ChatMD" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
+      <div class="header-right">
+        <nav class="nav-links" aria-label="主导航">
+          <a href="#preview">效果预览</a>
+          <a href="#install">安装指南</a>
+          <a href="https://github.com/Emrysien/ChatMD" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或夜间主题" title="切换浅色 / 夜间模式">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
   <main>
     <!-- Hero -->
     <section class="hero">
-      <div class="container">
+      <div class="container hero-inner">
         <h1 class="hero-title"><span class="hero-line">一键把 Gemini 和 ChatGPT 对话，</span><span class="hero-line">变成清爽的 Markdown 笔记</span></h1>
         <p class="hero-sub">原生融入网页顶栏，无损保留 LaTeX 数学公式与代码块，无需命令行，30 秒装好即用。</p>
         <div class="hero-actions">
@@ -737,7 +819,7 @@
             href="https://github.com/Emrysien/ChatMD/releases/latest/download/ChatMD.zip"
             download="ChatMD.zip"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v12"/>
               <path d="M7 10l5 5 5-5"/>
               <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
@@ -778,32 +860,23 @@
           </div>
         </div>
 
-        <div class="stage-frame">
-          <div class="stage-chrome">
-            <div class="chrome-dots" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-            <div class="chrome-url" id="stage-url">gemini.google.com</div>
-            <div class="chrome-spacer" aria-hidden="true"></div>
-          </div>
-          <div class="stage-viewport">
-            <img
-              id="img-gemini"
-              class="stage-img is-active"
-              src="assets/preview-gemini.png"
-              alt="ChatMD 在 Gemini 网页端的 Material 3 原生顶栏按钮与扫描选择面板效果"
-              width="2560"
-              height="1600"
-            />
-            <img
-              id="img-chatgpt"
-              class="stage-img"
-              src="assets/preview-chatgpt.png"
-              alt="ChatMD 在 ChatGPT 网页端的 OpenAI 极简 Ghost 顶栏按钮与扫描选择面板效果"
-              width="2560"
-              height="1600"
-            />
-          </div>
+        <div class="stage-viewport">
+          <img
+            id="img-gemini"
+            class="stage-img is-active"
+            src="assets/preview-gemini.png"
+            alt="ChatMD 在 Gemini 网页端的 Material 3 原生顶栏按钮与扫描选择面板效果"
+            width="2560"
+            height="1600"
+          />
+          <img
+            id="img-chatgpt"
+            class="stage-img"
+            src="assets/preview-chatgpt.png"
+            alt="ChatMD 在 ChatGPT 网页端的 OpenAI 极简 Ghost 顶栏按钮与扫描选择面板效果"
+            width="2560"
+            height="1600"
+          />
         </div>
         <p class="stage-caption" id="stage-caption">
           Gemini 端沿用 Material 3 浅蓝灰容器与胶囊芯片，按钮自然嵌入顶栏右侧，支持导出思考过程。
@@ -811,64 +884,66 @@
       </div>
     </section>
 
-    <!-- 4 Bento Feature Cards -->
-    <section class="section section-soft" id="features">
+    <!-- Core Features (Unified 840px 1px Hairline Grid) -->
+    <section class="section" id="features">
       <div class="container">
         <div class="section-head">
           <h2>小巧克制，把导出这件事做到顺手</h2>
           <p>去掉多余花哨功能，专注排版还原、交互顺畅与隐私安心。</p>
         </div>
 
-        <div class="bento-grid">
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="3"/>
-                <path d="M3 9h18"/>
-                <path d="M15 6.5h3"/>
-              </svg>
-            </div>
-            <h3>双平台原生融入</h3>
-            <p>Gemini 端采用 Google Material 3 蓝灰圆角体系，ChatGPT 端紧邻「分享」按钮呈现极简 Ghost 形态，自动跟随网页浅色与深色模式。</p>
-          </article>
+        <div class="axis arch-box">
+          <div class="features-grid">
+            <article class="feature-cell">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3"/>
+                  <path d="M3 9h18"/>
+                  <path d="M15 6.5h3"/>
+                </svg>
+              </div>
+              <h3>双平台原生融入</h3>
+              <p>Gemini 端采用 Google Material 3 蓝灰圆角体系，ChatGPT 端紧邻「分享」按钮呈现极简 Ghost 形态，自动跟随网页浅色与深色模式。</p>
+            </article>
 
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 18 22 12 16 6"/>
-                <polyline points="8 6 2 12 8 18"/>
-              </svg>
-            </div>
-            <h3>公式与代码块无损还原</h3>
-            <p>直接解析页面 LaTeX 源码还原行内与块级公式，自动识别围栏代码块语言并过滤界面按钮杂音，导入 Obsidian、Typora 或 Notion 即刻美观。</p>
-          </article>
+            <article class="feature-cell">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"/>
+                  <polyline points="8 6 2 12 8 18"/>
+                </svg>
+              </div>
+              <h3>公式与代码块无损还原</h3>
+              <p>直接解析页面 LaTeX 源码还原行内与块级公式，自动识别围栏代码块语言并过滤界面按钮杂音，导入 Obsidian、Typora 或 Notion 即刻美观。</p>
+            </article>
 
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 11l3 3L22 4"/>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-              </svg>
-            </div>
-            <h3>精准勾选导出或一键复制</h3>
-            <p>打开扫描面板可按关键词搜索、点击定位原文，一键切换「全部 / 仅 AI / 仅用户」，按需保存为 <code>.md</code> 文件或直接复制到剪贴板。</p>
-          </article>
+            <article class="feature-cell">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+              </div>
+              <h3>精准勾选导出或一键复制</h3>
+              <p>打开扫描面板可按关键词搜索、点击定位原文，一键切换「全部 / 仅 AI / 仅用户」，按需保存为 <code>.md</code> 文件或直接复制到剪贴板。</p>
+            </article>
 
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="M9 12l2 2 4-4"/>
-              </svg>
-            </div>
-            <h3>零敏感权限，本地离线隐私</h3>
-            <p>全程在浏览器本地直接解析 DOM，无需 <code>clipboardRead</code> 剪贴板读取权限，不覆盖你的剪贴板，不连接任何第三方服务器。</p>
-          </article>
+            <article class="feature-cell">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+              </div>
+              <h3>零敏感权限，本地离线隐私</h3>
+              <p>全程在浏览器本地直接解析 DOM，无需 <code>clipboardRead</code> 剪贴板读取权限，不覆盖你的剪贴板，不连接任何第三方服务器。</p>
+            </article>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3-Step Install Guide -->
+    <!-- 3-Step Install Guide (Unified 840px 1px Hairline Stack) -->
     <section class="section" id="install">
       <div class="container">
         <div class="section-head">
@@ -876,8 +951,8 @@
           <p>Edge 与 Chrome 浏览器步骤完全一致，照着做 30 秒搞定。</p>
         </div>
 
-        <div class="steps-list">
-          <div class="step-card">
+        <div class="axis arch-box">
+          <div class="step-row">
             <div class="step-num">1</div>
             <div class="step-body">
               <h3>下载安装包并解压成文件夹</h3>
@@ -885,7 +960,7 @@
             </div>
           </div>
 
-          <div class="step-card">
+          <div class="step-row">
             <div class="step-num">2</div>
             <div class="step-body">
               <h3>打开浏览器扩展页，开启「开发人员模式」</h3>
@@ -903,40 +978,36 @@
             </div>
           </div>
 
-          <div class="step-card">
+          <div class="step-row">
             <div class="step-num">3</div>
             <div class="step-body">
               <h3>把解压后的文件夹直接拖进浏览器窗口</h3>
               <p>将第 1 步解压出来的文件夹直接拖进扩展管理页面（或点击左上角「加载解压缩的扩展」选中该文件夹），浏览器右上角出现 ChatMD 图标即安装成功。</p>
               <div class="drag-visual" aria-hidden="true">
                 <svg viewBox="0 0 520 156" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Folder card on left -->
                   <g transform="translate(18, 28)">
-                    <path d="M6 16C6 10.5 10.5 6 16 6H48L58 18H112C117.5 18 122 22.5 122 28V84C122 89.5 117.5 94 112 94H16C10.5 94 6 89.5 6 84V16Z" fill="#DCEBFE" stroke="#2563EB" stroke-width="2"/>
-                    <rect x="28" y="34" width="72" height="44" rx="8" fill="#FFFFFF"/>
-                    <rect x="40" y="47" width="38" height="6" rx="3" fill="#2563EB"/>
-                    <rect x="40" y="59" width="24" height="6" rx="3" fill="#93C5FD"/>
-                    <text x="64" y="114" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="600" font-family="sans-serif">ChatMD 文件夹</text>
+                    <path d="M6 16C6 10.5 10.5 6 16 6H48L58 18H112C117.5 18 122 22.5 122 28V84C122 89.5 117.5 94 112 94H16C10.5 94 6 89.5 6 84V16Z" fill="var(--diagram-folder)" stroke="var(--accent)" stroke-width="1.8"/>
+                    <rect x="28" y="34" width="72" height="44" rx="8" fill="var(--diagram-card)"/>
+                    <rect x="40" y="47" width="38" height="6" rx="3" fill="var(--accent)"/>
+                    <rect x="40" y="59" width="24" height="6" rx="3" fill="var(--ink-muted)" opacity="0.45"/>
+                    <text x="64" y="114" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600" font-family="sans-serif">ChatMD 文件夹</text>
                   </g>
 
-                  <!-- Curved drag arrow -->
-                  <path d="M162 76C192 52 226 52 256 72" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 5"/>
-                  <path d="M249 63L258 73L245 76" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M162 76C192 52 226 52 256 72" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+                  <path d="M249 63L258 73L245 76" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-                  <!-- Browser Extensions Drop Zone on right -->
                   <g transform="translate(274, 14)">
-                    <rect x="0" y="0" width="228" height="128" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <path d="M0 14C0 6.3 6.3 0 14 0H214C221.7 0 228 6.3 228 14V28H0V14Z" fill="#F1F5F9"/>
-                    <circle cx="16" cy="14" r="3.5" fill="#CBD5E1"/>
-                    <circle cx="28" cy="14" r="3.5" fill="#CBD5E1"/>
-                    <circle cx="40" cy="14" r="3.5" fill="#CBD5E1"/>
-                    <text x="114" y="18" text-anchor="middle" fill="#64748B" font-size="10.5" font-family="sans-serif">extensions</text>
+                    <rect x="0" y="0" width="228" height="128" rx="14" fill="var(--diagram-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                    <path d="M0 14C0 6.3 6.3 0 14 0H214C221.7 0 228 6.3 228 14V28H0V14Z" fill="var(--diagram-bar)"/>
+                    <circle cx="16" cy="14" r="3.5" fill="var(--ink-muted)" opacity="0.45"/>
+                    <circle cx="28" cy="14" r="3.5" fill="var(--ink-muted)" opacity="0.45"/>
+                    <circle cx="40" cy="14" r="3.5" fill="var(--ink-muted)" opacity="0.45"/>
+                    <text x="114" y="18" text-anchor="middle" fill="var(--ink-secondary)" font-size="10.5" font-family="sans-serif">extensions</text>
 
-                    <!-- Dashed drop area -->
-                    <rect x="16" y="40" width="196" height="72" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="6 4"/>
-                    <circle cx="114" cy="67" r="13" fill="#2563EB"/>
+                    <rect x="16" y="40" width="196" height="72" rx="10" fill="var(--diagram-drop)" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="6 4"/>
+                    <circle cx="114" cy="67" r="13" fill="var(--accent)"/>
                     <path d="M108.5 67L112.5 71L120 63.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <text x="114" y="99" text-anchor="middle" fill="#1E40AF" font-size="12" font-weight="600" font-family="sans-serif">松手即完成安装</text>
+                    <text x="114" y="99" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600" font-family="sans-serif">松手即完成安装</text>
                   </g>
                 </svg>
               </div>
@@ -946,18 +1017,18 @@
       </div>
     </section>
 
-    <!-- Minimal FAQ -->
-    <section class="section section-soft" id="faq">
+    <!-- Minimal Hairline FAQ -->
+    <section class="section" id="faq">
       <div class="container">
         <div class="section-head">
           <h2>常见问题</h2>
         </div>
 
-        <div class="faq-list">
+        <div class="axis arch-box">
           <details class="faq-item" open>
             <summary>
               <span>以后怎么更新到新版本？</span>
-              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </summary>
@@ -969,7 +1040,7 @@
           <details class="faq-item">
             <summary>
               <span>会上传我的聊天记录或读取剪贴板吗？</span>
-              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </summary>
@@ -981,7 +1052,7 @@
           <details class="faq-item">
             <summary>
               <span>安装好了，但在网页上看不到「导出」按钮怎么办？</span>
-              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="faq-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </summary>
@@ -995,22 +1066,39 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>ChatMD · 基于 MIT 协议开源</span>
-      <div class="footer-links">
-        <a href="./privacy.html">隐私政策</a>
-        <a href="https://github.com/Emrysien/ChatMD" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-        <a href="https://github.com/Emrysien/ChatMD/releases/latest" target="_blank" rel="noopener noreferrer">Releases 下载</a>
-        <a href="https://github.com/Emrysien/ChatMD/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+    <div class="container">
+      <div class="axis footer-inner">
+        <span>ChatMD · 基于 MIT 协议开源</span>
+        <div class="footer-links">
+          <a href="./privacy.html">隐私政策</a>
+          <a href="https://github.com/Emrysien/ChatMD" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+          <a href="https://github.com/Emrysien/ChatMD/releases/latest" target="_blank" rel="noopener noreferrer">Releases 下载</a>
+          <a href="https://github.com/Emrysien/ChatMD/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+        </div>
       </div>
     </div>
+    <div class="ghost-watermark" aria-hidden="true">CHATMD</div>
   </footer>
 
   <script>
     (function() {
       'use strict';
 
-      // 1. Sticky header surface on scroll
+      // 1. Theme toggle persisted across index.html and privacy.html
+      const THEME_KEY = 'chatmd_site_theme';
+      const themeToggle = document.getElementById('theme-toggle');
+      themeToggle?.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem(THEME_KEY, 'light'); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem(THEME_KEY, 'dark'); } catch (e) {}
+        }
+      });
+
+      // 2. Sticky header separation on scroll
       const header = document.getElementById('site-header');
       const syncHeader = () => {
         header.classList.toggle('scrolled', window.scrollY > 12);
@@ -1018,7 +1106,7 @@
       syncHeader();
       window.addEventListener('scroll', syncHeader, { passive: true });
 
-      // 2. Direct download link is static (zero API dependency); optionally fetch latest tag for button label
+      // 3. Static direct download link (zero API dependency); async API enriches version label
       const downloadBtn = document.getElementById('download-btn');
       const downloadLabel = document.getElementById('download-label');
       const downloadHint = document.getElementById('download-hint');
@@ -1033,11 +1121,8 @@
             downloadLabel.textContent = `免费下载 ${tag}`;
           }
         })
-        .catch(() => {
-          // Keep default label; static direct download URL always works
-        });
+        .catch(() => {});
 
-      // Post-click guidance without interrupting native download
       downloadBtn?.addEventListener('click', () => {
         if (downloadHint) {
           downloadHint.textContent = '已开始下载 ChatMD.zip，解压后按下方步骤拖入浏览器即可';
@@ -1048,22 +1133,15 @@
         }, 500);
       });
 
-      // 3. Dual-platform preview switcher
+      // 4. Dual-platform preview switcher
       const previewMeta = {
-        gemini: {
-          url: 'gemini.google.com',
-          caption: 'Gemini 端沿用 Material 3 浅蓝灰容器与胶囊芯片，按钮自然嵌入顶栏右侧，支持导出思考过程。'
-        },
-        chatgpt: {
-          url: 'chatgpt.com',
-          caption: 'ChatGPT 端采用无边框 Ghost 顶栏按钮，紧邻原生「分享」按钮，直接解析 KaTeX 数学公式与代码块。'
-        }
+        gemini: 'Gemini 端沿用 Material 3 浅蓝灰容器与胶囊芯片，按钮自然嵌入顶栏右侧，支持导出思考过程。',
+        chatgpt: 'ChatGPT 端采用无边框 Ghost 顶栏按钮，紧邻原生「分享」按钮，直接解析 KaTeX 数学公式与代码块。'
       };
 
       const tabs = document.querySelectorAll('.seg-tab');
       const imgGemini = document.getElementById('img-gemini');
       const imgChatGPT = document.getElementById('img-chatgpt');
-      const stageUrl = document.getElementById('stage-url');
       const stageCaption = document.getElementById('stage-caption');
 
       tabs.forEach(tab => {
@@ -1072,12 +1150,11 @@
           tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
           imgGemini.classList.toggle('is-active', target === 'gemini');
           imgChatGPT.classList.toggle('is-active', target === 'chatgpt');
-          stageUrl.textContent = previewMeta[target].url;
-          stageCaption.textContent = previewMeta[target].caption;
+          stageCaption.textContent = previewMeta[target];
         });
       });
 
-      // 4. One-click copy pills for edge://extensions and chrome://extensions
+      // 5. One-click copy pills for edge://extensions and chrome://extensions
       const copyText = async text => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
