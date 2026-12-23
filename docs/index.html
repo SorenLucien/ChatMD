@@ -1013,14 +1013,28 @@
         })
         .catch(() => {});
 
+      let scrollTimer = null;
+      const cancelAutoScroll = () => {
+        if (scrollTimer) {
+          clearTimeout(scrollTimer);
+          scrollTimer = null;
+        }
+        window.removeEventListener('wheel', cancelAutoScroll);
+        window.removeEventListener('touchmove', cancelAutoScroll);
+      };
+
       downloadBtn?.addEventListener('click', () => {
         if (downloadHint) {
           downloadHint.textContent = '已开始下载 ChatMD.zip，解压后按第 2 步操作即可。';
           downloadHint.classList.add('is-visible');
         }
-        window.setTimeout(() => {
+        cancelAutoScroll();
+        window.addEventListener('wheel', cancelAutoScroll, { passive: true, once: true });
+        window.addEventListener('touchmove', cancelAutoScroll, { passive: true, once: true });
+        scrollTimer = window.setTimeout(() => {
+          cancelAutoScroll();
           document.getElementById('install')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 500);
+        }, 1500);
       });
 
       // 4. Dual-platform preview switcher
