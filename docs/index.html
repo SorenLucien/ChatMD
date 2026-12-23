@@ -8,15 +8,6 @@
   <link rel="icon" href="favicon.ico?v=20261223" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=20261223" />
   <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png?v=20261223" />
-  <script>
-    (function() {
-      try {
-        if (localStorage.getItem('chatmd_site_theme') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -50,32 +41,6 @@
       --text-sm: 0.875rem;
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --theme-ease: 200ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    html[data-theme="dark"] {
-      --bg: #0b0c0f;
-      --surface: #13151a;
-      --surface-subtle: #1b1e25;
-      --surface-hover: #1f232c;
-      --ink: #f1f5f9;
-      --ink-secondary: #a1aab8;
-      --ink-muted: #7c8798;
-      --decor: #475569;
-      --accent: #60a5fa;
-      --accent-soft: rgba(96, 165, 250, 0.12);
-      --cta-bg: #2563eb;
-      --cta-hover: #3b82f6;
-      --cta-fg: #ffffff;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --header-scrolled: rgba(11, 12, 15, 0.84);
-      --stage-shadow: 0 28px 72px -14px rgba(0, 0, 0, 0.72), 0 6px 20px rgba(0, 0, 0, 0.45);
-      --stage-border: rgba(255, 255, 255, 0.10);
-      --diagram-bg: #0f1116;
-      --diagram-card: #181b22;
-      --diagram-bar: #222631;
-      --diagram-folder: rgba(96, 165, 250, 0.2);
-      --diagram-drop: rgba(96, 165, 250, 0.1);
     }
 
     * {
@@ -193,39 +158,6 @@
       color: var(--ink);
     }
 
-    .theme-toggle {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color var(--theme-ease), color var(--theme-ease), border-color var(--theme-ease);
-    }
-
-    .theme-toggle:hover {
-      color: var(--ink);
-      border-color: var(--border-strong);
-      background: var(--surface-hover);
-    }
-
-    .theme-toggle .icon-sun {
-      display: none;
-    }
-
-    html[data-theme="dark"] .theme-toggle .icon-sun {
-      display: block;
-    }
-
-    html[data-theme="dark"] .theme-toggle .icon-moon {
-      display: none;
-    }
-
     /* ===== Quiet Full-Screen Hero ===== */
     .hero {
       min-height: min(100svh, 1080px);
@@ -340,22 +272,6 @@
       margin: -6px auto 20px;
       opacity: 1;
       transform: translateY(0);
-    }
-
-    .trust-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .trust-dot {
-      color: var(--decor);
-      user-select: none;
     }
 
     /* ===== Generous Section Spacing ===== */
@@ -797,22 +713,8 @@
       </a>
       <div class="header-right">
         <nav class="nav-links" aria-label="主导航">
-          <a href="#preview">效果预览</a>
-          <a href="#install">安装指南</a>
           <a href="https://github.com/SorenLucien/ChatMD" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或夜间主题" title="切换浅色 / 夜间模式">
-          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2"/><path d="M12 20v2"/>
-            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
-            <path d="M2 12h2"/><path d="M20 12h2"/>
-            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -821,7 +723,7 @@
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-inner">
-        <h1 class="hero-title"><span class="hero-line hero-line-first">一键把 Gemini 和 ChatGPT 对话，</span><span class="hero-line">变成清爽的 Markdown 笔记</span></h1>
+        <h1 class="hero-title"><span class="hero-line hero-line-first">一键把 Gemini 和 ChatGPT 对话，</span><span class="hero-line">变成 Markdown 笔记</span></h1>
         <p class="hero-sub">完整保留 LaTeX 公式与代码块，直接存入 Obsidian、Notion 或本地笔记。</p>
         <div class="hero-actions">
           <a
@@ -840,15 +742,6 @@
           <a class="btn-secondary" href="#install">30 秒安装步骤</a>
         </div>
         <p id="download-hint" class="download-hint" role="status" aria-live="polite"></p>
-        <div class="trust-row">
-          <span>开源免费</span>
-          <span class="trust-dot" aria-hidden="true">·</span>
-          <span>本地离线</span>
-          <span class="trust-dot" aria-hidden="true">·</span>
-          <span>零剪贴板读取</span>
-          <span class="trust-dot" aria-hidden="true">·</span>
-          <span>Edge / Chrome</span>
-        </div>
       </div>
     </section>
 
@@ -1095,21 +988,7 @@
     (function() {
       'use strict';
 
-      // 1. Theme toggle persisted across index.html and privacy.html
-      const THEME_KEY = 'chatmd_site_theme';
-      const themeToggle = document.getElementById('theme-toggle');
-      themeToggle?.addEventListener('click', () => {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        if (isDark) {
-          document.documentElement.removeAttribute('data-theme');
-          try { localStorage.setItem(THEME_KEY, 'light'); } catch (e) {}
-        } else {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          try { localStorage.setItem(THEME_KEY, 'dark'); } catch (e) {}
-        }
-      });
-
-      // 2. Sticky header separation on scroll
+      // 1. Sticky header separation on scroll
       const header = document.getElementById('site-header');
       const syncHeader = () => {
         header.classList.toggle('scrolled', window.scrollY > 12);
