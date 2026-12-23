@@ -1,0 +1,30 @@
+# OS generated files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build & extension packaging artifacts
+*.zip
+*.crx
+*.pem
+*.xpi
+dist/
+build/
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# Local environment & temporary files
+.env
+.env.*
+*.tmp

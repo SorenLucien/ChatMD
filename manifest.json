@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "ChatMD",
+  "description": "将 Gemini 和 ChatGPT 对话导出为 Markdown，原生融入网页界面，完整保留 LaTeX 数学公式、代码块与排版格式。",
+  "version": "1.0.0",
+  "homepage_url": "https://github.com/Emrysien/ChatMD",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "https://chatgpt.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": [
+        "src/lib/turndown.js",
+        "src/lib/exporter_common.js",
+        "src/content_scripts/gemini.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": [
+        "src/lib/turndown.js",
+        "src/lib/exporter_common.js",
+        "src/content_scripts/chatgpt.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "ChatMD",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

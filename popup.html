@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>ChatMD</title>
+  <style>
+    :root {
+      --chatmd-bg: #ffffff;
+      --chatmd-surface: #f4f4f5;
+      --chatmd-text: #0d0d0d;
+      --chatmd-text-muted: #6b7280;
+      --chatmd-border: rgba(13, 13, 13, 0.09);
+      --chatmd-input-border: rgba(13, 13, 13, 0.15);
+      --chatmd-track: #d4d4d8;
+      --chatmd-accent: #0d0d0d;
+      --chatmd-knob: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --chatmd-bg: #18181b;
+        --chatmd-surface: #27272a;
+        --chatmd-text: #fafafa;
+        --chatmd-text-muted: #a1a1aa;
+        --chatmd-border: rgba(255, 255, 255, 0.1);
+        --chatmd-input-border: rgba(255, 255, 255, 0.16);
+        --chatmd-track: #3f3f46;
+        --chatmd-accent: #fafafa;
+        --chatmd-knob: #18181b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--chatmd-bg);
+      color: var(--chatmd-text);
+      width: 284px;
+      padding: 14px 16px;
+      user-select: none;
+    }
+
+    .chatmd-popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--chatmd-border);
+    }
+
+    .chatmd-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chatmd-brand-icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .chatmd-brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .chatmd-version {
+      font-size: 11px;
+      color: var(--chatmd-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chatmd-settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chatmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chatmd-row-toggle {
+      cursor: pointer;
+    }
+
+    .chatmd-row-label {
+      font-size: 12.5px;
+      color: var(--chatmd-text);
+      line-height: 1.35;
+    }
+
+    .chatmd-select {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--chatmd-input-border);
+      background: var(--chatmd-surface);
+      color: var(--chatmd-text);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .chatmd-select:focus {
+      border-color: var(--chatmd-accent);
+    }
+
+    .chatmd-switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .chatmd-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .chatmd-slider {
+      position: absolute;
+      inset: 0;
+      background-color: var(--chatmd-track);
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .chatmd-slider::before {
+      content: "";
+      position: absolute;
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      top: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .chatmd-switch input:checked + .chatmd-slider {
+      background-color: var(--chatmd-accent);
+    }
+
+    .chatmd-switch input:checked + .chatmd-slider::before {
+      transform: translateX(16px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .chatmd-switch input:checked + .chatmd-slider::before {
+        background-color: var(--chatmd-knob);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chatmd-popup-header">
+    <div class="chatmd-brand-wrap">
+      <img class="chatmd-brand-icon" src="icons/icon32.png" alt="ChatMD">
+      <span class="chatmd-brand-name">ChatMD</span>
+    </div>
+    <span class="chatmd-version">v1.0.0</span>
+  </div>
+
+  <div class="chatmd-settings-list">
+    <label class="chatmd-row chatmd-row-toggle">
+      <span class="chatmd-row-label">隐藏页面导出按钮</span>
+      <span class="chatmd-switch">
+        <input type="checkbox" id="chatmd-hide-export-btn">
+        <span class="chatmd-slider"></span>
+      </span>
+    </label>
+
+    <label class="chatmd-row chatmd-row-toggle">
+      <span class="chatmd-row-label">导出前显示扫描选择面板</span>
+      <span class="chatmd-switch">
+        <input type="checkbox" id="chatmd-force-scan-panel">
+        <span class="chatmd-slider"></span>
+      </span>
+    </label>
+
+    <div class="chatmd-row">
+      <label class="chatmd-row-label" for="chatmd-default-selection">默认选择模式</label>
+      <select class="chatmd-select" id="chatmd-default-selection">
+        <option value="all">全部</option>
+        <option value="ai">仅 AI</option>
+        <option value="user">仅用户</option>
+        <option value="none">全不选</option>
+        <option value="last">上次选择</option>
+      </select>
+    </div>
+
+    <div class="chatmd-row">
+      <label class="chatmd-row-label" for="chatmd-default-export-mode">默认导出形式</label>
+      <select class="chatmd-select" id="chatmd-default-export-mode">
+        <option value="file">保存 .md</option>
+        <option value="clipboard">复制内容</option>
+      </select>
+    </div>
+
+    <div class="chatmd-row">
+      <label class="chatmd-row-label" for="chatmd-preview-length">消息预览长度</label>
+      <select class="chatmd-select" id="chatmd-preview-length">
+        <option value="80">80 字</option>
+        <option value="120">120 字</option>
+        <option value="200">200 字</option>
+      </select>
+    </div>
+
+    <label class="chatmd-row chatmd-row-toggle">
+      <span class="chatmd-row-label">Gemini 包含思考过程</span>
+      <span class="chatmd-switch">
+        <input type="checkbox" id="chatmd-include-thoughts">
+        <span class="chatmd-slider"></span>
+      </span>
+    </label>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
