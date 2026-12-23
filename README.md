@@ -3,6 +3,9 @@
   <h1>ChatMD</h1>
   <p><strong>将 Gemini 与 ChatGPT 网页版对话一键导出为高质量 Markdown 的轻量浏览器扩展</strong></p>
   <p>
+    <a href="https://emrysien.github.io/ChatMD/">
+      <img alt="Official Website" src="https://img.shields.io/badge/访问官网-ChatMD_Home-0F172A?style=for-the-badge" />
+    </a>
     <a href="https://github.com/Emrysien/ChatMD/releases/latest">
       <img alt="Download Latest Release" src="https://img.shields.io/badge/立即下载_最新版-ChatMD_Release-2563EB?style=for-the-badge&logo=github" />
     </a>
@@ -42,7 +45,7 @@
 
 | Gemini（Google Material 3 风格） | ChatGPT（OpenAI 极简风格） |
 | :---: | :---: |
-| *Screenshot coming soon — Gemini 顶栏与导出面板* | *Screenshot coming soon — ChatGPT 顶栏与导出面板* |
+| ![Gemini 界面预览](docs/assets/preview-gemini.png) | ![ChatGPT 界面预览](docs/assets/preview-chatgpt.png) |
 
 ---
 
