@@ -17,6 +17,7 @@ desktop.ini
 *.xpi
 dist/
 build/
+store-kit/
 
 # Dependencies & logs
 node_modules/

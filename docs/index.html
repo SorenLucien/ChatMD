@@ -145,14 +145,17 @@
     }
 
     .hero-title {
-      font-size: clamp(1.75rem, 4.4vw, 3.25rem);
+      font-size: clamp(1.75rem, 3.9vw, 3.1rem);
       font-weight: 750;
-      line-height: 1.2;
+      line-height: 1.22;
       letter-spacing: -0.03em;
       color: var(--ink);
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto 18px;
-      text-wrap: balance;
+    }
+
+    .hero-line {
+      display: block;
     }
 
     .hero-sub {
@@ -170,7 +173,24 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 16px;
+    }
+
+    .download-hint {
+      min-height: 24px;
+      margin: 0 auto 16px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .download-hint.is-visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .btn-primary {
@@ -642,6 +662,10 @@
         padding: 108px 0 48px;
       }
 
+      .hero-line {
+        display: inline;
+      }
+
       .section {
         padding: 56px 0;
       }
@@ -704,14 +728,14 @@
     <!-- Hero -->
     <section class="hero">
       <div class="container">
-        <h1 class="hero-title">一键把 Gemini 和 ChatGPT 对话，变成清爽的 Markdown 笔记</h1>
+        <h1 class="hero-title"><span class="hero-line">一键把 Gemini 和 ChatGPT 对话，</span><span class="hero-line">变成清爽的 Markdown 笔记</span></h1>
         <p class="hero-sub">原生融入网页顶栏，无损保留 LaTeX 数学公式与代码块，无需命令行，30 秒装好即用。</p>
         <div class="hero-actions">
           <a
             id="download-btn"
             class="btn-primary"
-            href="https://github.com/Emrysien/ChatMD/releases/latest"
-            rel="noopener noreferrer"
+            href="https://github.com/Emrysien/ChatMD/releases/latest/download/ChatMD.zip"
+            download="ChatMD.zip"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v12"/>
@@ -722,6 +746,7 @@
           </a>
           <a class="btn-secondary" href="#install">30 秒安装步骤</a>
         </div>
+        <p id="download-hint" class="download-hint" role="status" aria-live="polite"></p>
         <div class="trust-row">
           <span>完全免费开源</span>
           <span class="trust-dot" aria-hidden="true">·</span>
@@ -973,6 +998,7 @@
     <div class="container footer-inner">
       <span>ChatMD · 基于 MIT 协议开源</span>
       <div class="footer-links">
+        <a href="./privacy.html">隐私政策</a>
         <a href="https://github.com/Emrysien/ChatMD" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
         <a href="https://github.com/Emrysien/ChatMD/releases/latest" target="_blank" rel="noopener noreferrer">Releases 下载</a>
         <a href="https://github.com/Emrysien/ChatMD/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
@@ -992,29 +1018,35 @@
       syncHeader();
       window.addEventListener('scroll', syncHeader, { passive: true });
 
-      // 2. Fetch latest release zip direct download URL with safe fallback
+      // 2. Direct download link is static (zero API dependency); optionally fetch latest tag for button label
       const downloadBtn = document.getElementById('download-btn');
       const downloadLabel = document.getElementById('download-label');
+      const downloadHint = document.getElementById('download-hint');
+
       fetch('https://api.github.com/repos/Emrysien/ChatMD/releases/latest', {
         headers: { Accept: 'application/vnd.github+json' }
       })
         .then(res => (res.ok ? res.json() : null))
         .then(data => {
-          if (!data) return;
-          const tag = typeof data.tag_name === 'string' ? data.tag_name : '';
-          const zipAsset = Array.isArray(data.assets)
-            ? data.assets.find(a => a && typeof a.name === 'string' && a.name.endsWith('.zip') && a.browser_download_url)
-            : null;
-          if (zipAsset) {
-            downloadBtn.href = zipAsset.browser_download_url;
-          }
-          if (tag) {
+          const tag = data && typeof data.tag_name === 'string' ? data.tag_name : '';
+          if (tag && downloadLabel) {
             downloadLabel.textContent = `免费下载 ${tag}`;
           }
         })
         .catch(() => {
-          // Keep default fallback link to releases/latest
+          // Keep default label; static direct download URL always works
         });
+
+      // Post-click guidance without interrupting native download
+      downloadBtn?.addEventListener('click', () => {
+        if (downloadHint) {
+          downloadHint.textContent = '已开始下载 ChatMD.zip，解压后按下方步骤拖入浏览器即可';
+          downloadHint.classList.add('is-visible');
+        }
+        window.setTimeout(() => {
+          document.getElementById('install')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 500);
+      });
 
       // 3. Dual-platform preview switcher
       const previewMeta = {

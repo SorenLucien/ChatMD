@@ -27,6 +27,7 @@ jobs:
             src \
             icons \
             -x "*.DS_Store" "*/.DS_Store" "*/Thumbs.db"
+          cp "${ZIP_NAME}" "ChatMD.zip"
           echo "=== Archive Contents ==="
           unzip -l "${ZIP_NAME}"
 
@@ -65,6 +66,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          gh release create "${TAG_NAME}" "ChatMD-${TAG_NAME}.zip" \
+          gh release create "${TAG_NAME}" "ChatMD-${TAG_NAME}.zip" "ChatMD.zip" \
             --title "ChatMD ${TAG_NAME}" \
             --notes-file release-notes.md
