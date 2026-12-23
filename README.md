@@ -3,12 +3,29 @@
   <h1>ChatMD</h1>
   <p><strong>将 Gemini 与 ChatGPT 网页版对话一键导出为高质量 Markdown 的轻量浏览器扩展</strong></p>
   <p>
+    <a href="https://github.com/Emrysien/ChatMD/releases/latest">
+      <img alt="Download Latest Release" src="https://img.shields.io/badge/立即下载_最新版-ChatMD_Release-2563EB?style=for-the-badge&logo=github" />
+    </a>
+  </p>
+  <p>
     <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-2563EB?style=flat-square" />
     <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-0F172A?style=flat-square" />
     <img alt="Zero Build" src="https://img.shields.io/badge/architecture-Vanilla%20JS-16A34A?style=flat-square" />
     <img alt="License" src="https://img.shields.io/badge/license-MIT-64748B?style=flat-square" />
   </p>
 </div>
+
+---
+
+## 3 步极速安装（无需任何命令行）
+
+> 👉 **[点击前往 Releases 下载最新安装包 (`ChatMD-v*.zip`)](https://github.com/Emrysien/ChatMD/releases/latest)**
+
+1. **下载并解压**：打开 [最新 Release 页面](https://github.com/Emrysien/ChatMD/releases/latest)，下载 `ChatMD-v*.zip` 并解压成一个文件夹。
+2. **开启开发者模式**：在浏览器地址栏打开 `edge://extensions`（Edge）或 `chrome://extensions`（Chrome），打开右上角 **开发人员模式** 开关。
+3. **拖入即安装**：**直接将解压后的文件夹拖进该浏览器页面**（或点击「加载解压缩的扩展」选中该文件夹）即可完成安装，无需克隆仓库或任何命令行操作。
+
+> **更新方法**：下载新版压缩包覆盖解压到原文件夹，在浏览器扩展页点一下「刷新」即可。
 
 ---
 
@@ -26,18 +43,6 @@
 | Gemini（Google Material 3 风格） | ChatGPT（OpenAI 极简风格） |
 | :---: | :---: |
 | *Screenshot coming soon — Gemini 顶栏与导出面板* | *Screenshot coming soon — ChatGPT 顶栏与导出面板* |
-
----
-
-## 安装指南（Chrome / Edge 开发者模式）
-
-1. 下载本仓库源码（或执行 `git clone https://github.com/Emrysien/ChatMD.git`）。
-2. 在浏览器地址栏打开扩展管理页：
-   - **Chrome**：`chrome://extensions`
-   - **Edge**：`edge://extensions`
-3. 开启 **开发者模式（Developer mode）**。
-4. 点击 **加载已解压的扩展程序（Load unpacked）**，选择本项目的 `ChatMD` 根目录即可完成安装。
-5. 打开 [Gemini](https://gemini.google.com/) 或 [ChatGPT](https://chatgpt.com/) 任意对话页，点击顶栏中的 **导出 / Export** 按钮即可使用。
 
 ---
 

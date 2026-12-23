@@ -1,0 +1,70 @@
+name: Release Extension Package
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package ChatMD extension zip
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          ZIP_NAME="ChatMD-${TAG_NAME}.zip"
+          zip -r "${ZIP_NAME}" \
+            manifest.json \
+            popup.html \
+            popup.js \
+            src \
+            icons \
+            -x "*.DS_Store" "*/.DS_Store" "*/Thumbs.db"
+          echo "=== Archive Contents ==="
+          unzip -l "${ZIP_NAME}"
+
+      - name: Prepare Release Notes
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          cat <<EOF > release-notes.md
+          ## ChatMD ${TAG_NAME}
+
+          将 Gemini 与 ChatGPT 网页版对话一键导出为高质量 Markdown 的轻量浏览器扩展（纯原生 JS、零剪贴板读取权限、完整保留 LaTeX 公式与代码块）。
+
+          ---
+
+          ### 3 步极速安装（中文）
+
+          1. 在下方 **Assets** 下载 \`ChatMD-${TAG_NAME}.zip\` 并解压为一个文件夹；
+          2. 打开 \`edge://extensions\`（Edge）或 \`chrome://extensions\`（Chrome），开启 **开发人员模式**；
+          3. **直接将解压后的文件夹拖进扩展管理页面**（或点击「加载解压缩的扩展」选中该文件夹）即可完成安装。
+
+          > **更新方法**：下载新版压缩包覆盖解压到原文件夹，在扩展页点一下「刷新」即可。
+
+          ---
+
+          ### Quick Install (English)
+
+          1. Download \`ChatMD-${TAG_NAME}.zip\` from **Assets** below and unzip it into a folder.
+          2. Open \`edge://extensions\` (Edge) or \`chrome://extensions\` (Chrome) and enable **Developer mode**.
+          3. **Drag and drop the unzipped folder directly onto the extensions page** (or click **Load unpacked** and select the folder).
+
+          > **Updating**: Unzip the new release over your existing folder and click **Reload** on the extensions page.
+          EOF
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "${TAG_NAME}" "ChatMD-${TAG_NAME}.zip" \
+            --title "ChatMD ${TAG_NAME}" \
+            --notes-file release-notes.md
