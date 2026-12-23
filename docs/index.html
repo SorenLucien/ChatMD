@@ -22,12 +22,13 @@
       --surface-subtle: #eef0f4;
       --surface-hover: #f1f3f6;
       --ink: #111318;
-      --ink-secondary: #64748b;
-      --ink-muted: #94a3b8;
+      --ink-secondary: #4b5563;
+      --ink-muted: #64748b;
+      --decor: #cbd5e1;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
-      --cta-bg: #111318;
-      --cta-hover: #262a33;
+      --cta-bg: #2563eb;
+      --cta-hover: #1d4ed8;
       --cta-fg: #ffffff;
       --border: rgba(15, 23, 42, 0.08);
       --border-strong: rgba(15, 23, 42, 0.14);
@@ -55,13 +56,14 @@
       --surface-subtle: #1b1e25;
       --surface-hover: #1f232c;
       --ink: #f1f5f9;
-      --ink-secondary: #94a3b8;
-      --ink-muted: #64748b;
+      --ink-secondary: #a1aab8;
+      --ink-muted: #7c8798;
+      --decor: #334155;
       --accent: #60a5fa;
       --accent-soft: rgba(96, 165, 250, 0.12);
-      --cta-bg: #f1f5f9;
-      --cta-hover: #ffffff;
-      --cta-fg: #0b0c0f;
+      --cta-bg: #2563eb;
+      --cta-hover: #3b82f6;
+      --cta-fg: #ffffff;
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
       --header-scrolled: rgba(11, 12, 15, 0.84);
@@ -239,10 +241,10 @@
       font-size: clamp(1.8rem, 3.85vw, 3.15rem);
       font-weight: 700;
       line-height: 1.24;
-      letter-spacing: -0.032em;
+      letter-spacing: -0.025em;
       color: var(--ink);
       max-width: 920px;
-      margin: 0 auto 22px;
+      margin: 0 auto 20px;
     }
 
     .hero-line {
@@ -254,7 +256,7 @@
       color: var(--ink-secondary);
       max-width: 680px;
       margin: 0 auto 38px;
-      line-height: 1.75;
+      line-height: 1.72;
     }
 
     .hero-actions {
@@ -341,7 +343,7 @@
     }
 
     .trust-dot {
-      opacity: 0.45;
+      color: var(--decor);
       user-select: none;
     }
 
@@ -359,7 +361,7 @@
     .section-head h2 {
       font-size: var(--text-heading);
       font-weight: 700;
-      letter-spacing: -0.028em;
+      letter-spacing: -0.025em;
       line-height: 1.3;
       color: var(--ink);
       margin-bottom: 10px;
@@ -493,14 +495,8 @@
       line-height: 1.7;
     }
 
-    .feature-cell code,
-    .step-body code,
-    .faq-answer code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9em;
-      background: var(--surface-subtle);
-      border-radius: 5px;
-      padding: 1px 6px;
+    .term {
+      font-weight: 500;
       color: var(--ink);
     }
 
@@ -811,7 +807,7 @@
     <section class="hero">
       <div class="container hero-inner">
         <h1 class="hero-title"><span class="hero-line">一键把 Gemini 和 ChatGPT 对话，</span><span class="hero-line">变成清爽的 Markdown 笔记</span></h1>
-        <p class="hero-sub">原生融入网页顶栏，无损保留 LaTeX 数学公式与代码块，无需命令行，30 秒装好即用。</p>
+        <p class="hero-sub">完整保留 LaTeX 公式与代码块，直接存入 Obsidian、Notion 或本地笔记。</p>
         <div class="hero-actions">
           <a
             id="download-btn"
@@ -830,13 +826,13 @@
         </div>
         <p id="download-hint" class="download-hint" role="status" aria-live="polite"></p>
         <div class="trust-row">
-          <span>完全免费开源</span>
+          <span>开源免费</span>
           <span class="trust-dot" aria-hidden="true">·</span>
-          <span>本地离线处理</span>
+          <span>本地离线</span>
           <span class="trust-dot" aria-hidden="true">·</span>
-          <span>零剪贴板读取权限</span>
+          <span>零剪贴板读取</span>
           <span class="trust-dot" aria-hidden="true">·</span>
-          <span>支持 Edge / Chrome</span>
+          <span>Edge / Chrome</span>
         </div>
       </div>
     </section>
@@ -845,8 +841,8 @@
     <section class="section" id="preview">
       <div class="container">
         <div class="section-head">
-          <h2>双平台原生融入，看着就像官方自带</h2>
-          <p>不为省事硬塞统一浮窗，Gemini 与 ChatGPT 各自匹配原站顶栏位置与视觉语言。</p>
+          <h2>双平台原生外观</h2>
+          <p>Gemini 沿用 Material 3，ChatGPT 融入极简顶栏，自动跟随页面深浅色。</p>
         </div>
 
         <div class="preview-controls">
@@ -888,8 +884,8 @@
     <section class="section" id="features">
       <div class="container">
         <div class="section-head">
-          <h2>小巧克制，把导出这件事做到顺手</h2>
-          <p>去掉多余花哨功能，专注排版还原、交互顺畅与隐私安心。</p>
+          <h2>只做好导出这一件事</h2>
+          <p>排版准确、勾选灵活、隐私留在本地。</p>
         </div>
 
         <div class="axis arch-box">
@@ -902,8 +898,8 @@
                   <path d="M15 6.5h3"/>
                 </svg>
               </div>
-              <h3>双平台原生融入</h3>
-              <p>Gemini 端采用 Google Material 3 蓝灰圆角体系，ChatGPT 端紧邻「分享」按钮呈现极简 Ghost 形态，自动跟随网页浅色与深色模式。</p>
+              <h3>融入原站界面</h3>
+              <p>Gemini 端匹配 Material 3 浅蓝灰与胶囊芯片，ChatGPT 端紧邻「分享」呈现极简 Ghost 按钮，自动跟随页面浅色与深色切换。</p>
             </article>
 
             <article class="feature-cell">
@@ -913,8 +909,8 @@
                   <polyline points="8 6 2 12 8 18"/>
                 </svg>
               </div>
-              <h3>公式与代码块无损还原</h3>
-              <p>直接解析页面 LaTeX 源码还原行内与块级公式，自动识别围栏代码块语言并过滤界面按钮杂音，导入 Obsidian、Typora 或 Notion 即刻美观。</p>
+              <h3>公式与代码不走样</h3>
+              <p>直接提取页面 LaTeX 源码还原行内与块级公式，自动保留代码块语言标识并清理复制按钮杂音，表格与 Gemini 思考过程均可完整导出。</p>
             </article>
 
             <article class="feature-cell">
@@ -924,8 +920,8 @@
                   <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
                 </svg>
               </div>
-              <h3>精准勾选导出或一键复制</h3>
-              <p>打开扫描面板可按关键词搜索、点击定位原文，一键切换「全部 / 仅 AI / 仅用户」，按需保存为 <code>.md</code> 文件或直接复制到剪贴板。</p>
+              <h3>按需勾选，保存或复制</h3>
+              <p>面板内置关键词搜索与点击跳转原文，一键切换「全部 / 仅 AI / 仅用户」，按需保存为 <span class="term">.md</span> 文件或直接复制到剪贴板。</p>
             </article>
 
             <article class="feature-cell">
@@ -935,8 +931,8 @@
                   <path d="M9 12l2 2 4-4"/>
                 </svg>
               </div>
-              <h3>零敏感权限，本地离线隐私</h3>
-              <p>全程在浏览器本地直接解析 DOM，无需 <code>clipboardRead</code> 剪贴板读取权限，不覆盖你的剪贴板，不连接任何第三方服务器。</p>
+              <h3>零敏感权限，完全离线</h3>
+              <p>全程在浏览器本地直接解析当前页面，不申请 <span class="term">clipboardRead</span> 剪贴板读取权限，不覆盖你的剪贴板，不连接任何第三方服务器。</p>
             </article>
           </div>
         </div>
@@ -947,24 +943,24 @@
     <section class="section" id="install">
       <div class="container">
         <div class="section-head">
-          <h2>3 步装好，全程不用敲一行命令</h2>
-          <p>Edge 与 Chrome 浏览器步骤完全一致，照着做 30 秒搞定。</p>
+          <h2>3 步安装，无需命令行</h2>
+          <p>Edge 与 Chrome 通用，约 30 秒完成。</p>
         </div>
 
         <div class="axis arch-box">
           <div class="step-row">
             <div class="step-num">1</div>
             <div class="step-body">
-              <h3>下载安装包并解压成文件夹</h3>
-              <p>点击页面顶部的「免费下载最新版」获取 <code>ChatMD.zip</code>，右键该压缩包选择「全部解压缩」，得到一个包含 <code>manifest.json</code> 的普通文件夹。</p>
+              <h3>下载并解压</h3>
+              <p>点击顶部按钮下载 <span class="term">ChatMD.zip</span>，右键选择「全部解压缩」，得到一个包含 <span class="term">manifest.json</span> 的文件夹。</p>
             </div>
           </div>
 
           <div class="step-row">
             <div class="step-num">2</div>
             <div class="step-body">
-              <h3>打开浏览器扩展页，开启「开发人员模式」</h3>
-              <p>点击下方按钮复制对应浏览器的扩展页地址，粘贴到地址栏回车打开，再把页面右上角的「开发人员模式」开关拨到开启状态：</p>
+              <h3>打开扩展页，开启「开发人员模式」</h3>
+              <p>一键复制下方地址，粘贴到浏览器地址栏回车打开，再把页面右上角的「开发人员模式」开关打开：</p>
               <div class="copy-pills">
                 <button type="button" class="copy-pill" data-copy="edge://extensions" aria-label="复制 Edge 扩展页地址">
                   <span class="copy-pill-addr">edge://extensions</span>
@@ -1045,7 +1041,7 @@
               </svg>
             </summary>
             <div class="faq-answer">
-              完全不会。ChatMD 是 100% 本地离线运行的开源扩展，仅申请了保存偏好设置所需的 <code>storage</code> 权限，不申请剪贴板读取权限，也没有任何云端服务器或数据统计脚本。
+              完全不会。ChatMD 是 100% 本地离线运行的开源扩展，仅申请保存偏好设置所需的 <span class="term">storage</span> 权限，不申请剪贴板读取权限，也没有任何云端服务器或统计脚本。
             </div>
           </details>
 
@@ -1125,7 +1121,7 @@
 
       downloadBtn?.addEventListener('click', () => {
         if (downloadHint) {
-          downloadHint.textContent = '已开始下载 ChatMD.zip，解压后按下方步骤拖入浏览器即可';
+          downloadHint.textContent = '已开始下载 ChatMD.zip，解压后按第 2 步操作即可。';
           downloadHint.classList.add('is-visible');
         }
         window.setTimeout(() => {
