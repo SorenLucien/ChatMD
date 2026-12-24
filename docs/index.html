@@ -724,7 +724,7 @@
     <section class="hero">
       <div class="container hero-inner">
         <h1 class="hero-title"><span class="hero-line hero-line-first">一键把 Gemini 和 ChatGPT 对话，</span><span class="hero-line">变成 Markdown 笔记</span></h1>
-        <p class="hero-sub">完整保留 LaTeX 公式与代码块，直接存入 Obsidian、Notion 或本地笔记。</p>
+        <p class="hero-sub">保留 LaTeX 公式、代码块、GFM 表格与 Gemini 思考过程，直接存入 Obsidian、Notion 或本地。</p>
         <div class="hero-actions">
           <a
             id="download-btn"
@@ -739,7 +739,7 @@
             </svg>
             <span id="download-label">免费下载最新版</span>
           </a>
-          <a class="btn-secondary" href="#install">30 秒安装步骤</a>
+          <a class="btn-secondary" href="#install">3 步安装</a>
         </div>
         <p id="download-hint" class="download-hint" role="status" aria-live="polite"></p>
       </div>
@@ -750,7 +750,7 @@
       <div class="container">
         <div class="section-head">
           <h2>双平台原生外观</h2>
-          <p>Gemini 沿用 Material 3，ChatGPT 融入极简顶栏，自动跟随页面深浅色。</p>
+          <p>Gemini 沿用 Material 3，ChatGPT 紧邻「分享」呈 Ghost 按钮，自动跟随深浅色。</p>
         </div>
 
         <div class="preview-controls">
@@ -783,7 +783,7 @@
           />
         </div>
         <p class="stage-caption" id="stage-caption">
-          Gemini 端沿用 Material 3 浅蓝灰容器与胶囊芯片，按钮自然嵌入顶栏右侧，支持导出思考过程。
+          顶栏右侧原生入口与扫描选择面板，支持勾选导出思考过程。
         </p>
       </div>
     </section>
@@ -807,7 +807,7 @@
                 </svg>
               </div>
               <h3>融入原站界面</h3>
-              <p>Gemini 端匹配 Material 3 浅蓝灰与胶囊芯片，ChatGPT 端紧邻「分享」呈现极简 Ghost 按钮，自动跟随页面浅色与深色切换。</p>
+              <p>Gemini 匹配 Material 3 胶囊样式，ChatGPT 贴合极简顶栏，随页面深浅色自动切换。</p>
             </article>
 
             <article class="feature-cell">
@@ -818,7 +818,7 @@
                 </svg>
               </div>
               <h3>公式与代码不走样</h3>
-              <p>直接提取页面 LaTeX 源码还原行内与块级公式，自动保留代码块语言标识并清理复制按钮杂音，表格与 Gemini 思考过程均可完整导出。</p>
+              <p>直取 LaTeX 源码还原行内与块级公式，保留代码块语言并清理复制杂音，完整导出表格与思考过程。</p>
             </article>
 
             <article class="feature-cell">
@@ -829,7 +829,7 @@
                 </svg>
               </div>
               <h3>按需勾选，保存或复制</h3>
-              <p>面板内置关键词搜索与点击跳转原文，一键切换「全部 / 仅 AI / 仅用户」，按需保存为 <span class="term">.md</span> 文件或直接复制到剪贴板。</p>
+              <p>扫描面板内置关键词搜索、点击定位原文与「全部 / 仅 AI / 仅用户 / 清空」快筛，一键保存 <span class="term">.md</span> 或复制内容。</p>
             </article>
 
             <article class="feature-cell">
@@ -840,7 +840,7 @@
                 </svg>
               </div>
               <h3>零敏感权限，完全离线</h3>
-              <p>全程在浏览器本地直接解析当前页面，不申请 <span class="term">clipboardRead</span> 剪贴板读取权限，不覆盖你的剪贴板，不连接任何第三方服务器。</p>
+              <p>本地解析当前页面 DOM，不申请 <span class="term">clipboardRead</span>，不覆写剪贴板，零外部服务器连接。</p>
             </article>
           </div>
         </div>
@@ -852,7 +852,7 @@
       <div class="container">
         <div class="section-head">
           <h2>3 步安装，无需命令行</h2>
-          <p>Edge 与 Chrome 通用，约 30 秒完成。</p>
+          <p>Edge 与 Chrome 通用。</p>
         </div>
 
         <div class="axis arch-box">
@@ -860,7 +860,7 @@
             <div class="step-num">1</div>
             <div class="step-body">
               <h3>下载并解压</h3>
-              <p>点击顶部按钮下载 <span class="term">ChatMD.zip</span>，右键选择「全部解压缩」，得到一个包含 <span class="term">manifest.json</span> 的文件夹。</p>
+              <p>点击顶部按钮下载 <span class="term">ChatMD.zip</span>，右键「全部解压缩」，得到含 <span class="term">manifest.json</span> 的文件夹。</p>
             </div>
           </div>
 
@@ -868,7 +868,7 @@
             <div class="step-num">2</div>
             <div class="step-body">
               <h3>打开扩展页，开启「开发人员模式」</h3>
-              <p>一键复制下方地址，粘贴到浏览器地址栏回车打开，再把页面右上角的「开发人员模式」开关打开：</p>
+              <p>复制下方地址在浏览器打开，启用右上角「开发人员模式」：</p>
               <div class="copy-pills">
                 <button type="button" class="copy-pill" data-copy="edge://extensions" aria-label="复制 Edge 扩展页地址">
                   <span class="copy-pill-addr">edge://extensions</span>
@@ -886,7 +886,7 @@
             <div class="step-num">3</div>
             <div class="step-body">
               <h3>把解压后的文件夹直接拖进浏览器窗口</h3>
-              <p>将第 1 步解压出来的文件夹直接拖进扩展管理页面（或点击左上角「加载解压缩的扩展」选中该文件夹），浏览器右上角出现 ChatMD 图标即安装成功。</p>
+              <p>将解压文件夹拖入扩展页（或点「加载解压缩的扩展」），右上角出现图标即完成。</p>
               <div class="drag-visual" aria-hidden="true">
                 <svg viewBox="0 0 520 156" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <g transform="translate(18, 28)">
@@ -937,7 +937,7 @@
               </svg>
             </summary>
             <div class="faq-answer">
-              回到本页面下载最新版压缩包，直接覆盖解压到原来的 ChatMD 文件夹中，然后打开浏览器扩展管理页，点击 ChatMD 卡片上的「刷新」图标即可完成更新，你的原有设置会自动保留。
+              下载新版 <span class="term">ChatMD.zip</span> 覆盖解压至原目录，在扩展页点「刷新」即可，原有设置自动保留。
             </div>
           </details>
 
@@ -949,7 +949,7 @@
               </svg>
             </summary>
             <div class="faq-answer">
-              完全不会。ChatMD 是 100% 本地离线运行的开源扩展，仅申请保存偏好设置所需的 <span class="term">storage</span> 权限，不申请剪贴板读取权限，也没有任何云端服务器或统计脚本。
+              不会。100% 本地离线开源，仅申请保存偏好的 <span class="term">storage</span> 权限，无 <span class="term">clipboardRead</span>、无云端、无统计。
             </div>
           </details>
 
@@ -961,7 +961,7 @@
               </svg>
             </summary>
             <div class="faq-answer">
-              安装扩展后请先刷新一次已打开的 Gemini 或 ChatGPT 标签页；如果刷新后仍未显示，请点击浏览器右上角的 ChatMD 图标，确认弹窗中的「隐藏页面导出按钮」开关处于关闭状态。
+              刷新已打开的 Gemini / ChatGPT 标签页；若仍未显示，点右上角图标关闭「隐藏页面导出按钮」。
             </div>
           </details>
         </div>
@@ -976,7 +976,7 @@
         <div class="footer-links">
           <a href="./privacy.html">隐私政策</a>
           <a href="https://github.com/SorenLucien/ChatMD" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-          <a href="https://github.com/SorenLucien/ChatMD/releases/latest" target="_blank" rel="noopener noreferrer">Releases 下载</a>
+          <a href="https://github.com/SorenLucien/ChatMD/releases/latest" target="_blank" rel="noopener noreferrer">版本下载</a>
           <a href="https://github.com/SorenLucien/ChatMD/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
         </div>
       </div>
@@ -1039,7 +1039,7 @@
 
       // 4. Dual-platform preview switcher
       const previewMeta = {
-        gemini: 'Gemini 端沿用 Material 3 浅蓝灰容器与胶囊芯片，按钮自然嵌入顶栏右侧，支持导出思考过程。',
+        gemini: '顶栏右侧原生入口与扫描选择面板，支持勾选导出思考过程。',
         chatgpt: 'ChatGPT 端采用无边框 Ghost 顶栏按钮，紧邻原生「分享」按钮，直接解析 KaTeX 数学公式与代码块。'
       };
 
