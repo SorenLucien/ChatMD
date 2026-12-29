@@ -28,22 +28,111 @@
   const STYLE_ID = 'chatmd-common-styles';
   const PANEL_ID = 'chatmd-scan-panel';
   const TOAST_ID = 'chatmd-toast';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function createSvg(size, strokeWidth, shapes) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', String(strokeWidth));
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    for (const [tag, attrs] of shapes) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [key, val] of Object.entries(attrs)) {
+        node.setAttribute(key, String(val));
+      }
+      svg.appendChild(node);
+    }
+
+    return svg;
+  }
 
   // Folded-corner document + outgoing export arrow (1.65px rounded stroke)
   function createExportDocIcon(size = 17) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M14 3l5 5v1.2"/><path d="M12 13.5h9"/><path d="M18 10.5l3 3-3 3"/></svg>`;
+    return createSvg(size, 1.65, [
+      ['path', { d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1' }],
+      ['path', { d: 'M14 3v4a1 1 0 0 0 1 1h4' }],
+      ['path', { d: 'M14 3l5 5v1.2' }],
+      ['path', { d: 'M12 13.5h9' }],
+      ['path', { d: 'M18 10.5l3 3-3 3' }]
+    ]);
   }
 
   const ICONS = {
-    EXPORT_GEMINI: createExportDocIcon(18),
-    EXPORT_CHATGPT: createExportDocIcon(17),
-    CLOSE: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    CLEAR: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    REFRESH: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
-    SEARCH: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
-    EMPTY_CHAT: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.38-4.12-1.06L3.5 20.5l1.06-4.88A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 10.5h7"/><path d="M8.5 14h4.5"/></svg>',
-    EMPTY_SEARCH: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4.2-4.2"/><path d="M8.5 11h5"/></svg>'
+    EXPORT_GEMINI: () => createExportDocIcon(18),
+    EXPORT_CHATGPT: () => createExportDocIcon(17),
+    CLOSE: () => createSvg(15, 1.8, [
+      ['line', { x1: 18, y1: 6, x2: 6, y2: 18 }],
+      ['line', { x1: 6, y1: 6, x2: 18, y2: 18 }]
+    ]),
+    CLEAR: () => createSvg(12, 2, [
+      ['line', { x1: 18, y1: 6, x2: 6, y2: 18 }],
+      ['line', { x1: 6, y1: 6, x2: 18, y2: 18 }]
+    ]),
+    REFRESH: () => createSvg(14, 1.8, [
+      ['polyline', { points: '23 4 23 10 17 10' }],
+      ['path', { d: 'M20.49 15a9 9 0 1 1-2.12-9.36L23 10' }]
+    ]),
+    SEARCH: () => createSvg(14, 1.8, [
+      ['circle', { cx: 11, cy: 11, r: 8 }],
+      ['line', { x1: 21, y1: 21, x2: 16.65, y2: 16.65 }]
+    ]),
+    EMPTY_CHAT: () => createSvg(28, 1.45, [
+      ['path', { d: 'M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.38-4.12-1.06L3.5 20.5l1.06-4.88A8.5 8.5 0 1 1 21 12Z' }],
+      ['path', { d: 'M8.5 10.5h7' }],
+      ['path', { d: 'M8.5 14h4.5' }]
+    ]),
+    EMPTY_SEARCH: () => createSvg(26, 1.45, [
+      ['circle', { cx: 11, cy: 11, r: 7.5 }],
+      ['path', { d: 'M20.5 20.5l-4.2-4.2' }],
+      ['path', { d: 'M8.5 11h5' }]
+    ])
   };
+
+  function createIcon(iconOrName) {
+    if (typeof iconOrName === 'function') return iconOrName();
+    if (typeof iconOrName === 'string' && typeof ICONS[iconOrName] === 'function') {
+      return ICONS[iconOrName]();
+    }
+    return null;
+  }
+
+  function createEl(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(props)) {
+      if (val === undefined || val === null) continue;
+      if (key === 'className') {
+        node.className = val;
+      } else if (key === 'text') {
+        node.textContent = val;
+      } else if (key === 'dataset') {
+        for (const [dk, dv] of Object.entries(val)) {
+          node.dataset[dk] = dv;
+        }
+      } else if (key === 'style' && typeof val === 'object') {
+        Object.assign(node.style, val);
+      } else if (key.startsWith('aria-') || key === 'role' || key === 'for' || key === 'autocomplete') {
+        node.setAttribute(key, String(val));
+      } else {
+        node[key] = val;
+      }
+    }
+    for (const child of children) {
+      if (child === undefined || child === null || child === false) continue;
+      if (typeof child === 'string') {
+        node.appendChild(document.createTextNode(child));
+      } else {
+        node.appendChild(child);
+      }
+    }
+    return node;
+  }
 
   const Utils = {
     toastTimer: null,
@@ -145,7 +234,7 @@
       return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     },
 
-    showToast(message, duration = 2400, theme = 'chatgpt') {
+    _ensureToastElement(theme = 'chatgpt') {
       ScanPanelUI.injectStyles();
       let toast = document.getElementById(TOAST_ID);
       if (!toast) {
@@ -154,19 +243,36 @@
         document.body.appendChild(toast);
       }
 
-      toast.classList.remove('chatmd-theme-gemini', 'chatmd-theme-chatgpt');
+      toast.classList.remove('chatmd-theme-gemini', 'chatmd-theme-chatgpt', 'chatmd-toast-interactive');
       toast.classList.add(theme === 'gemini' ? 'chatmd-theme-gemini' : 'chatmd-theme-chatgpt');
       toast.classList.toggle('chatmd-dark', this.isDarkMode(theme));
-      toast.textContent = message;
-
-      requestAnimationFrame(() => {
-        toast.classList.add('chatmd-toast-visible');
-      });
 
       if (this.toastTimer) {
         clearTimeout(this.toastTimer);
         this.toastTimer = null;
       }
+
+      return toast;
+    },
+
+    hideToast() {
+      if (this.toastTimer) {
+        clearTimeout(this.toastTimer);
+        this.toastTimer = null;
+      }
+      const toast = document.getElementById(TOAST_ID);
+      if (toast) {
+        toast.classList.remove('chatmd-toast-visible', 'chatmd-toast-interactive');
+      }
+    },
+
+    showToast(message, duration = 2400, theme = 'chatgpt') {
+      const toast = this._ensureToastElement(theme);
+      toast.replaceChildren(document.createTextNode(String(message || '')));
+
+      requestAnimationFrame(() => {
+        toast.classList.add('chatmd-toast-visible');
+      });
 
       if (duration > 0) {
         this.toastTimer = setTimeout(() => {
@@ -177,7 +283,49 @@
       return toast;
     },
 
-    downloadMarkdown(markdown, filenameBase, theme = 'chatgpt') {
+    showActionToast(message, actionLabel, onAction, theme = 'chatgpt') {
+      const toast = this._ensureToastElement(theme);
+      toast.classList.add('chatmd-toast-interactive');
+
+      const textEl = createEl('span', { className: 'chatmd-toast-text', text: String(message || '') });
+      const actionBtn = createEl('button', {
+        type: 'button',
+        className: 'chatmd-toast-action',
+        text: actionLabel
+      });
+      actionBtn.addEventListener('click', async () => {
+        actionBtn.disabled = true;
+        try {
+          await onAction?.();
+        } finally {
+          actionBtn.disabled = false;
+        }
+      });
+
+      const closeBtn = createEl(
+        'button',
+        {
+          type: 'button',
+          className: 'chatmd-toast-dismiss',
+          title: '关闭',
+          'aria-label': '关闭提示'
+        },
+        createIcon('CLEAR')
+      );
+      closeBtn.addEventListener('click', () => {
+        this.hideToast();
+      });
+
+      toast.replaceChildren(textEl, actionBtn, closeBtn);
+
+      requestAnimationFrame(() => {
+        toast.classList.add('chatmd-toast-visible');
+      });
+
+      return toast;
+    },
+
+    downloadMarkdown(markdown, filenameBase, theme = 'chatgpt', toastMessage = '', duration = 2400) {
       const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -188,25 +336,79 @@
       setTimeout(() => {
         a.remove();
         URL.revokeObjectURL(url);
-      }, 1000);
-      this.showToast(`已导出 ${filenameBase}.md`, 2400, theme);
+      }, 60000);
+      this.showToast(toastMessage || `已导出 ${filenameBase}.md`, duration, theme);
     },
 
-    async exportToClipboard(markdown, theme = 'chatgpt') {
+    async _writeClipboardRaw(text) {
       try {
-        await navigator.clipboard.writeText(markdown);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
       } catch (err) {
-        const textarea = document.createElement('textarea');
-        textarea.value = markdown;
-        textarea.setAttribute('readonly', '');
-        textarea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
-        document.body.appendChild(textarea);
-        textarea.select();
-        const ok = document.execCommand('copy');
-        textarea.remove();
-        if (!ok) throw err;
+        const fallbackOk = this._execCommandCopy(text);
+        if (fallbackOk) return;
+        throw err;
       }
-      this.showToast('对话内容已复制到剪贴板', 2400, theme);
+
+      if (!this._execCommandCopy(text)) {
+        const err = new Error('Clipboard write failed');
+        err.name = 'NotAllowedError';
+        throw err;
+      }
+    },
+
+    _execCommandCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+      document.body.appendChild(textarea);
+      textarea.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      } finally {
+        textarea.remove();
+      }
+      return ok;
+    },
+
+    async exportToClipboard(markdown, theme = 'chatgpt', toastMessage = '', duration = 2400) {
+      const successMsg = toastMessage || '对话内容已复制到剪贴板';
+      try {
+        await this._writeClipboardRaw(markdown);
+        this.showToast(successMsg, duration, theme);
+        return { copied: true, pendingUserGesture: false };
+      } catch (err) {
+        const isGestureOrPermError =
+          err?.name === 'NotAllowedError' ||
+          err?.name === 'SecurityError' ||
+          /clipboard|permission|focus|gesture|activation|copy/i.test(String(err?.message || ''));
+
+        if (!isGestureOrPermError) {
+          throw err;
+        }
+
+        this.showActionToast(
+          '页面自动复制受限，请手动触发',
+          '点击复制到剪贴板',
+          async () => {
+            try {
+              await this._writeClipboardRaw(markdown);
+              this.showToast(successMsg, duration, theme);
+            } catch (retryErr) {
+              console.warn('[ChatMD] Manual clipboard retry failed:', retryErr);
+              this.showToast('复制失败，请检查浏览器剪贴板权限或改用保存 .md', 3500, theme);
+            }
+          },
+          theme
+        );
+        return { copied: false, pendingUserGesture: true };
+      }
     }
   };
 
@@ -219,6 +421,11 @@
             return;
           }
           chrome.storage.sync.get(DEFAULT_SETTINGS, result => {
+            if (chrome.runtime?.lastError) {
+              console.warn('[ChatMD] storage.sync.get error:', chrome.runtime.lastError.message);
+              resolve({ ...DEFAULT_SETTINGS });
+              return;
+            }
             resolve({ ...DEFAULT_SETTINGS, ...(result || {}) });
           });
         } catch (e) {
@@ -230,7 +437,11 @@
     saveSettings(partial) {
       try {
         if (chrome?.storage?.sync) {
-          chrome.storage.sync.set(partial);
+          chrome.storage.sync.set(partial, () => {
+            if (chrome.runtime?.lastError) {
+              console.warn('[ChatMD] storage.sync.set error:', chrome.runtime.lastError.message);
+            }
+          });
         }
       } catch (e) {
         // Ignore storage errors
@@ -245,6 +456,11 @@
             return;
           }
           chrome.storage.local.get([STORAGE_KEYS.LAST_CUSTOM_SELECTION], result => {
+            if (chrome.runtime?.lastError) {
+              console.warn('[ChatMD] storage.local.get error:', chrome.runtime.lastError.message);
+              resolve(null);
+              return;
+            }
             const saved = result?.[STORAGE_KEYS.LAST_CUSTOM_SELECTION];
             if (saved && saved.key === conversationKey && Array.isArray(saved.ids)) {
               resolve(saved.ids);
@@ -261,9 +477,16 @@
     saveLastCustomSelection(conversationKey, ids) {
       try {
         if (chrome?.storage?.local) {
-          chrome.storage.local.set({
-            [STORAGE_KEYS.LAST_CUSTOM_SELECTION]: { key: conversationKey, ids }
-          });
+          chrome.storage.local.set(
+            {
+              [STORAGE_KEYS.LAST_CUSTOM_SELECTION]: { key: conversationKey, ids }
+            },
+            () => {
+              if (chrome.runtime?.lastError) {
+                console.warn('[ChatMD] storage.local.set error:', chrome.runtime.lastError.message);
+              }
+            }
+          );
         }
       } catch (e) {
         // Ignore storage errors
@@ -312,12 +535,14 @@
       this.aiLabel = options.aiLabel || (this.theme === 'gemini' ? 'Gemini' : 'ChatGPT');
       this.panelId = options.panelId || PANEL_ID;
       this.anchorGetter = options.anchorGetter || null;
+      this.showThoughtsOption = Boolean(options.showThoughtsOption);
       this.onClose = options.onClose || (() => {});
       this.onRescan = options.onRescan || (() => {});
       this.onSkipScan = options.onSkipScan || (() => {});
       this.onExport = options.onExport || (() => {});
       this.onItemFocus = options.onItemFocus || (() => {});
       this.onSelectionChange = options.onSelectionChange || (() => {});
+      this.onIncludeThoughtsChange = options.onIncludeThoughtsChange || (() => {});
 
       this.panel = null;
       this.items = [];
@@ -325,6 +550,7 @@
       this.searchQuery = '';
       this.currentPreset = 'all';
       this.exportMode = 'file';
+      this.includeThoughts = false;
       this.isScanning = false;
       this.isExporting = false;
       this.isOpen = false;
@@ -957,6 +1183,38 @@
           to { transform: rotate(360deg); }
         }
 
+        .chatmd-option-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          margin: -4px 0 12px;
+          padding: 7px 10px;
+          border-radius: var(--chatmd-radius-control);
+          background: var(--chatmd-surface-sub);
+          cursor: pointer;
+          user-select: none;
+          flex-shrink: 0;
+        }
+
+        .chatmd-option-left {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-width: 0;
+        }
+
+        .chatmd-option-label {
+          font-size: 12px;
+          font-weight: 500;
+          color: var(--chatmd-text);
+          line-height: 1.35;
+        }
+
+        .chatmd-option-row .chatmd-item-cb {
+          margin: 0;
+        }
+
         .chatmd-primary-btn {
           width: 100%;
           height: 38px;
@@ -1005,6 +1263,56 @@
           opacity: 1;
           transform: translate(-50%, 0);
         }
+
+        #${TOAST_ID}.chatmd-toast-interactive {
+          pointer-events: auto;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding: 7px 10px 7px 16px;
+        }
+
+        #${TOAST_ID} .chatmd-toast-action {
+          border: none;
+          border-radius: 9999px;
+          padding: 5px 12px;
+          background: var(--chatmd-accent);
+          color: var(--chatmd-accent-fg);
+          font-size: 12px;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: opacity 0.14s ease;
+        }
+
+        #${TOAST_ID} .chatmd-toast-action:hover:not(:disabled) {
+          opacity: 0.9;
+        }
+
+        #${TOAST_ID} .chatmd-toast-action:disabled {
+          opacity: 0.6;
+          cursor: wait;
+        }
+
+        #${TOAST_ID} .chatmd-toast-dismiss {
+          width: 22px;
+          height: 22px;
+          border: none;
+          border-radius: 9999px;
+          background: transparent;
+          color: var(--chatmd-toast-fg);
+          opacity: 0.72;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 0;
+        }
+
+        #${TOAST_ID} .chatmd-toast-dismiss:hover {
+          opacity: 1;
+          background: rgba(128, 128, 128, 0.22);
+        }
       `;
       document.head.appendChild(style);
     }
@@ -1016,60 +1324,148 @@
       const existing = document.getElementById(this.panelId);
       if (existing) existing.remove();
 
-      const panel = document.createElement('div');
-      panel.id = this.panelId;
-      panel.className = this.theme === 'gemini' ? 'chatmd-theme-gemini' : 'chatmd-theme-chatgpt';
-      panel.innerHTML = `
-        <div class="chatmd-header">
-          <div class="chatmd-title-group">
-            <div class="chatmd-title">${this.panelTitle}</div>
-            <span class="chatmd-count-pill" data-role="count">0 / 0</span>
-          </div>
-          <div class="chatmd-header-actions">
-            <button type="button" class="chatmd-icon-btn" data-action="rescan" title="重新扫描">${ICONS.REFRESH}</button>
-            <button type="button" class="chatmd-icon-btn" data-action="close" title="关闭">${ICONS.CLOSE}</button>
-          </div>
-        </div>
+      const panel = createEl('div', {
+        id: this.panelId,
+        className: this.theme === 'gemini' ? 'chatmd-theme-gemini' : 'chatmd-theme-chatgpt'
+      });
 
-        <div class="chatmd-segment" role="tablist" aria-label="导出方式">
-          <button type="button" class="chatmd-segment-btn chatmd-selected" data-mode="file">保存 .md</button>
-          <button type="button" class="chatmd-segment-btn" data-mode="clipboard">复制内容</button>
-        </div>
+      const header = createEl(
+        'div',
+        { className: 'chatmd-header' },
+        createEl(
+          'div',
+          { className: 'chatmd-title-group' },
+          createEl('div', { className: 'chatmd-title', text: this.panelTitle }),
+          createEl('span', { className: 'chatmd-count-pill', dataset: { role: 'count' }, text: '0 / 0' })
+        ),
+        createEl(
+          'div',
+          { className: 'chatmd-header-actions' },
+          createEl(
+            'button',
+            { type: 'button', className: 'chatmd-icon-btn', dataset: { action: 'rescan' }, title: '重新扫描', 'aria-label': '重新扫描' },
+            createIcon('REFRESH')
+          ),
+          createEl(
+            'button',
+            { type: 'button', className: 'chatmd-icon-btn', dataset: { action: 'close' }, title: '关闭', 'aria-label': '关闭' },
+            createIcon('CLOSE')
+          )
+        )
+      );
 
-        <div class="chatmd-section" data-role="filename-row">
-          <div class="chatmd-input-wrap">
-            <input type="text" class="chatmd-input" data-role="filename-input" placeholder="自定义文件名（可选）" autocomplete="off">
-            <button type="button" class="chatmd-clear-btn" data-action="clear-filename" title="清空" aria-label="清空文件名">${ICONS.CLEAR}</button>
-            <span class="chatmd-input-suffix">.md</span>
-          </div>
-        </div>
+      const segment = createEl(
+        'div',
+        { className: 'chatmd-segment', role: 'tablist', 'aria-label': '导出方式' },
+        createEl('button', { type: 'button', className: 'chatmd-segment-btn chatmd-selected', dataset: { mode: 'file' }, text: '保存 .md' }),
+        createEl('button', { type: 'button', className: 'chatmd-segment-btn', dataset: { mode: 'clipboard' }, text: '复制内容' })
+      );
 
-        <div class="chatmd-scan-banner" data-role="scan-banner">
-          <span data-role="scan-status">正在加载消息...</span>
-          <button type="button" class="chatmd-skip-btn" data-action="skip-scan">跳过</button>
-        </div>
+      const filenameRow = createEl(
+        'div',
+        { className: 'chatmd-section', dataset: { role: 'filename-row' } },
+        createEl(
+          'div',
+          { className: 'chatmd-input-wrap' },
+          createEl('input', {
+            type: 'text',
+            className: 'chatmd-input',
+            dataset: { role: 'filename-input' },
+            placeholder: '自定义文件名（可选）',
+            autocomplete: 'off'
+          }),
+          createEl(
+            'button',
+            {
+              type: 'button',
+              className: 'chatmd-clear-btn',
+              dataset: { action: 'clear-filename' },
+              title: '清空',
+              'aria-label': '清空文件名'
+            },
+            createIcon('CLEAR')
+          ),
+          createEl('span', { className: 'chatmd-input-suffix', text: '.md' })
+        )
+      );
 
-        <div class="chatmd-section">
-          <div class="chatmd-input-wrap">
-            <span style="color: var(--chatmd-text-muted); display: inline-flex;">${ICONS.SEARCH}</span>
-            <input type="search" class="chatmd-input" data-role="search-input" placeholder="搜索消息" autocomplete="off">
-            <button type="button" class="chatmd-clear-btn" data-action="clear-search" title="清空" aria-label="清空搜索">${ICONS.CLEAR}</button>
-          </div>
-        </div>
+      const scanBanner = createEl(
+        'div',
+        { className: 'chatmd-scan-banner', dataset: { role: 'scan-banner' } },
+        createEl('span', { dataset: { role: 'scan-status' }, text: '正在加载消息...' }),
+        createEl('button', { type: 'button', className: 'chatmd-skip-btn', dataset: { action: 'skip-scan' }, text: '跳过' })
+      );
 
-        <div class="chatmd-toolbar">
-          <div class="chatmd-chips">
-            <button type="button" class="chatmd-chip" data-preset="all">全部</button>
-            <button type="button" class="chatmd-chip" data-preset="ai">仅 AI</button>
-            <button type="button" class="chatmd-chip" data-preset="user">仅用户</button>
-            <button type="button" class="chatmd-chip" data-preset="none">清空</button>
-          </div>
-        </div>
+      const searchRow = createEl(
+        'div',
+        { className: 'chatmd-section' },
+        createEl(
+          'div',
+          { className: 'chatmd-input-wrap' },
+          createEl('span', { style: { color: 'var(--chatmd-text-muted)', display: 'inline-flex' } }, createIcon('SEARCH')),
+          createEl('input', {
+            type: 'search',
+            className: 'chatmd-input',
+            dataset: { role: 'search-input' },
+            placeholder: '搜索消息',
+            autocomplete: 'off'
+          }),
+          createEl(
+            'button',
+            {
+              type: 'button',
+              className: 'chatmd-clear-btn',
+              dataset: { action: 'clear-search' },
+              title: '清空',
+              'aria-label': '清空搜索'
+            },
+            createIcon('CLEAR')
+          )
+        )
+      );
 
-        <div class="chatmd-list-wrap" data-role="list"></div>
+      const toolbar = createEl(
+        'div',
+        { className: 'chatmd-toolbar' },
+        createEl(
+          'div',
+          { className: 'chatmd-chips' },
+          createEl('button', { type: 'button', className: 'chatmd-chip', dataset: { preset: 'all' }, text: '全部' }),
+          createEl('button', { type: 'button', className: 'chatmd-chip', dataset: { preset: 'ai' }, text: '仅 AI' }),
+          createEl('button', { type: 'button', className: 'chatmd-chip', dataset: { preset: 'user' }, text: '仅用户' }),
+          createEl('button', { type: 'button', className: 'chatmd-chip', dataset: { preset: 'none' }, text: '清空' })
+        )
+      );
 
-        <button type="button" class="chatmd-primary-btn" data-action="export">确认导出</button>
-      `;
+      const listWrap = createEl('div', { className: 'chatmd-list-wrap', dataset: { role: 'list' } });
+
+      const children = [header, segment, filenameRow, scanBanner, searchRow, toolbar, listWrap];
+
+      if (this.showThoughtsOption) {
+        const thoughtsCheckbox = createEl('input', {
+          type: 'checkbox',
+          className: 'chatmd-item-cb',
+          dataset: { role: 'include-thoughts' },
+          checked: this.includeThoughts
+        });
+        const thoughtsRow = createEl(
+          'label',
+          { className: 'chatmd-option-row' },
+          createEl(
+            'span',
+            { className: 'chatmd-option-left' },
+            thoughtsCheckbox,
+            createEl('span', { className: 'chatmd-option-label', text: '包含 Gemini 思考过程' })
+          )
+        );
+        children.push(thoughtsRow);
+      }
+
+      children.push(
+        createEl('button', { type: 'button', className: 'chatmd-primary-btn', dataset: { action: 'export' }, text: '确认导出' })
+      );
+
+      panel.replaceChildren(...children);
 
       document.body.appendChild(panel);
       this.panel = panel;
@@ -1144,6 +1540,12 @@
         filenameInput.value = '';
         this._syncClearButton(filenameInput, clearFilenameBtn);
         filenameInput.focus();
+      });
+
+      const thoughtsCheckbox = this.panel.querySelector('[data-role="include-thoughts"]');
+      thoughtsCheckbox?.addEventListener('change', () => {
+        this.includeThoughts = Boolean(thoughtsCheckbox.checked);
+        this.onIncludeThoughtsChange(this.includeThoughts);
       });
 
       this.panel.querySelector('[data-action="export"]')?.addEventListener('click', () => {
@@ -1233,6 +1635,14 @@
         filenameRow.style.display = this.exportMode === 'file' ? 'block' : 'none';
       }
       this._updateActionButton();
+    }
+
+    setIncludeThoughts(enabled) {
+      this.includeThoughts = Boolean(enabled);
+      const checkbox = this.panel?.querySelector('[data-role="include-thoughts"]');
+      if (checkbox) {
+        checkbox.checked = this.includeThoughts;
+      }
     }
 
     setScanning(isScanning, statusText = '正在加载消息...') {
@@ -1355,8 +1765,7 @@
       btn.textContent = count > 0 ? `${verb} (${count})` : verb;
     }
 
-    _renderEmptyState(listEl, { icon = ICONS.EMPTY_CHAT, spinner = false, title = '暂无可导出的对话消息', subtitle = '' } = {}) {
-      listEl.innerHTML = '';
+    _renderEmptyState(listEl, { icon = 'EMPTY_CHAT', spinner = false, title = '暂无可导出的对话消息', subtitle = '' } = {}) {
       const empty = document.createElement('div');
       empty.className = 'chatmd-empty';
 
@@ -1365,10 +1774,13 @@
         spin.className = 'chatmd-spinner';
         empty.appendChild(spin);
       } else if (icon) {
-        const iconWrap = document.createElement('div');
-        iconWrap.className = 'chatmd-empty-icon';
-        iconWrap.innerHTML = icon;
-        empty.appendChild(iconWrap);
+        const svgNode = createIcon(icon);
+        if (svgNode) {
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'chatmd-empty-icon';
+          iconWrap.appendChild(svgNode);
+          empty.appendChild(iconWrap);
+        }
       }
 
       const titleEl = document.createElement('div');
@@ -1383,7 +1795,7 @@
         empty.appendChild(subEl);
       }
 
-      listEl.appendChild(empty);
+      listEl.replaceChildren(empty);
     }
 
     renderList(emptyTitle = '', emptySubtitle = '') {
@@ -1392,7 +1804,7 @@
 
       if (this.items.length === 0) {
         this._renderEmptyState(listEl, {
-          icon: ICONS.EMPTY_CHAT,
+          icon: 'EMPTY_CHAT',
           title: emptyTitle || '暂无可导出的消息',
           subtitle: emptySubtitle || '请先开始对话，或在对话加载完成后点击右上角重新扫描'
         });
@@ -1408,7 +1820,7 @@
 
       if (filtered.length === 0) {
         this._renderEmptyState(listEl, {
-          icon: ICONS.EMPTY_SEARCH,
+          icon: 'EMPTY_SEARCH',
           title: '没有匹配的消息',
           subtitle: '试试更换关键词，或点击搜索框右侧清除筛选'
         });
@@ -1469,8 +1881,7 @@
         fragment.appendChild(row);
       });
 
-      listEl.innerHTML = '';
-      listEl.appendChild(fragment);
+      listEl.replaceChildren(fragment);
     }
 
     clearFilename() {
@@ -1485,6 +1896,7 @@
     STORAGE_KEYS,
     DEFAULT_SETTINGS,
     ICONS,
+    createIcon,
     Utils,
     SettingsService,
     RouteWatcher,

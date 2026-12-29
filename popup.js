@@ -20,6 +20,7 @@
   };
 
   const elements = {
+    version: document.getElementById('chatmd-version'),
     hideExportBtn: document.getElementById('chatmd-hide-export-btn'),
     forceScanPanel: document.getElementById('chatmd-force-scan-panel'),
     defaultSelection: document.getElementById('chatmd-default-selection'),
@@ -28,37 +29,59 @@
     includeThoughts: document.getElementById('chatmd-include-thoughts')
   };
 
-  chrome.storage.sync.get(DEFAULT_SETTINGS, result => {
-    const settings = { ...DEFAULT_SETTINGS, ...(result || {}) };
+  const manifestVersion = chrome.runtime?.getManifest?.()?.version;
+  if (elements.version && manifestVersion) {
+    elements.version.textContent = `v${manifestVersion}`;
+  }
+
+  function applySettingsToUI(settings) {
     elements.hideExportBtn.checked = Boolean(settings[STORAGE_KEYS.HIDE_EXPORT_BTN]);
     elements.forceScanPanel.checked = Boolean(settings[STORAGE_KEYS.FORCE_SCAN_PANEL]);
     elements.defaultSelection.value = settings[STORAGE_KEYS.DEFAULT_SELECTION];
     elements.defaultExportMode.value = settings[STORAGE_KEYS.DEFAULT_EXPORT_MODE];
     elements.previewLength.value = String(settings[STORAGE_KEYS.PREVIEW_LENGTH]);
     elements.includeThoughts.checked = Boolean(settings[STORAGE_KEYS.INCLUDE_THOUGHTS]);
+  }
+
+  function saveSetting(partial) {
+    chrome.storage.sync.set(partial, () => {
+      if (chrome.runtime?.lastError) {
+        console.warn('[ChatMD] Failed to save popup setting:', chrome.runtime.lastError.message);
+      }
+    });
+  }
+
+  chrome.storage.sync.get(DEFAULT_SETTINGS, result => {
+    if (chrome.runtime?.lastError) {
+      console.warn('[ChatMD] Failed to load popup settings:', chrome.runtime.lastError.message);
+      applySettingsToUI(DEFAULT_SETTINGS);
+      return;
+    }
+    const settings = { ...DEFAULT_SETTINGS, ...(result || {}) };
+    applySettingsToUI(settings);
   });
 
   elements.hideExportBtn.addEventListener('change', () => {
-    chrome.storage.sync.set({ [STORAGE_KEYS.HIDE_EXPORT_BTN]: elements.hideExportBtn.checked });
+    saveSetting({ [STORAGE_KEYS.HIDE_EXPORT_BTN]: elements.hideExportBtn.checked });
   });
 
   elements.forceScanPanel.addEventListener('change', () => {
-    chrome.storage.sync.set({ [STORAGE_KEYS.FORCE_SCAN_PANEL]: elements.forceScanPanel.checked });
+    saveSetting({ [STORAGE_KEYS.FORCE_SCAN_PANEL]: elements.forceScanPanel.checked });
   });
 
   elements.defaultSelection.addEventListener('change', () => {
-    chrome.storage.sync.set({ [STORAGE_KEYS.DEFAULT_SELECTION]: elements.defaultSelection.value });
+    saveSetting({ [STORAGE_KEYS.DEFAULT_SELECTION]: elements.defaultSelection.value });
   });
 
   elements.defaultExportMode.addEventListener('change', () => {
-    chrome.storage.sync.set({ [STORAGE_KEYS.DEFAULT_EXPORT_MODE]: elements.defaultExportMode.value });
+    saveSetting({ [STORAGE_KEYS.DEFAULT_EXPORT_MODE]: elements.defaultExportMode.value });
   });
 
   elements.previewLength.addEventListener('change', () => {
-    chrome.storage.sync.set({ [STORAGE_KEYS.PREVIEW_LENGTH]: Number(elements.previewLength.value) });
+    saveSetting({ [STORAGE_KEYS.PREVIEW_LENGTH]: Number(elements.previewLength.value) });
   });
 
   elements.includeThoughts.addEventListener('change', () => {
-    chrome.storage.sync.set({ [STORAGE_KEYS.INCLUDE_THOUGHTS]: elements.includeThoughts.checked });
+    saveSetting({ [STORAGE_KEYS.INCLUDE_THOUGHTS]: elements.includeThoughts.checked });
   });
 })();

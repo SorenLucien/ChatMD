@@ -345,7 +345,7 @@
             <strong><code>storage</code> 权限</strong>：仅用于在浏览器本地及账户同步空间（<code>chrome.storage.sync</code> / <code>chrome.storage.local</code>）保存你的界面偏好设置（如隐藏页面按钮、默认选择模式、默认导出形式、预览长度、是否包含 Gemini 思考过程及上次筛选预设），不存储任何聊天正文。
           </li>
           <li>
-            <strong><code>host_permissions</code>（<code>https://gemini.google.com/*</code> 与 <code>https://chatgpt.com/*</code>）</strong>：仅在上述两个受支持的对话网页中生效，用于在页面顶栏注入原生风格导出按钮，并在你主动触发导出时解析当前对话页面的 DOM 内容。扩展不会访问或读取其他任何网站。
+            <strong><code>content_scripts</code> 页面匹配范围（仅限 <code>https://gemini.google.com/*</code> 与 <code>https://chatgpt.com/*</code>）</strong>：不申请额外的 <code>host_permissions</code>，内容脚本仅在上述两个受支持的对话网页中生效，用于在页面顶栏注入原生风格导出按钮，并在你主动触发导出时解析当前对话页面的 DOM 内容。扩展不会访问或读取其他任何网站。
           </li>
           <li>
             <strong>零剪贴板读取权限</strong>：ChatMD <strong>不申请</strong> <code>clipboardRead</code> 权限，绝不会读取你的系统剪贴板内容；仅在你主动选择「复制内容」时执行单向写入。
@@ -382,7 +382,7 @@
             <strong><code>storage</code></strong>: Used solely to persist your extension preferences (such as hiding the trigger button, default selection preset, default export mode, preview length, Gemini thought-block inclusion, and last selection preset) via browser extension storage. No conversation content is stored.
           </li>
           <li>
-            <strong><code>host_permissions</code> (<code>https://gemini.google.com/*</code> and <code>https://chatgpt.com/*</code>)</strong>: Strictly limited to Gemini and ChatGPT web pages to render the native top-bar export button and parse the active page DOM when you trigger an export. ChatMD never accesses any other websites.
+            <strong><code>content_scripts</code> Site Matching (<code>https://gemini.google.com/*</code> and <code>https://chatgpt.com/*</code> only)</strong>: No extra <code>host_permissions</code> are requested. Content scripts run strictly on Gemini and ChatGPT web pages to render the native top-bar export button and parse the active page DOM when you trigger an export. ChatMD never accesses any other websites.
           </li>
           <li>
             <strong>No Clipboard Read Access</strong>: ChatMD does <strong>not</strong> request the <code>clipboardRead</code> permission and never reads from your clipboard. Clipboard access is strictly write-only when you explicitly choose "Copy".

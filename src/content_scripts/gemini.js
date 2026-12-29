@@ -8,7 +8,7 @@
   const Common = window.ChatMDCommon;
   if (!Common) return;
 
-  const { STORAGE_KEYS, ICONS, Utils, SettingsService, RouteWatcher, ScanPanelUI } = Common;
+  const { STORAGE_KEYS, createIcon, Utils, SettingsService, RouteWatcher, ScanPanelUI } = Common;
 
   const CONFIG = {
     THEME: 'gemini',
@@ -324,11 +324,12 @@
           if (!rows.length) return '';
 
           const getCells = row => Array.from(row.querySelectorAll('th, td')).map(cell => {
-            const cellContent = service.turndown(cell.innerHTML);
+            const cellContent = service.turndown(cell);
             return cellContent.replace(/\n+/g, ' ').replace(/\|/g, '\\|').trim();
           });
 
           const headers = getCells(rows[0]);
+          if (!headers.length) return '';
           const separator = headers.map(() => '---');
           const bodyRows = rows.slice(1).map(getCells);
 
@@ -490,6 +491,7 @@
 
     buildMarkdown(selectedItems, conversationTitle, { includeThoughts = false } = {}) {
       let markdown = this._buildMarkdownHeader(conversationTitle);
+      let failedCount = 0;
 
       for (let i = 0; i < selectedItems.length; i++) {
         const item = selectedItems[i];
@@ -497,29 +499,49 @@
 
         if (item.role === 'user') {
           const userQuery = this.markdownConverter.extractUserQuery(item.element);
-          markdown += userQuery
-            ? `## 👤 用户\n\n${userQuery}\n\n---\n\n`
-            : `## 👤 用户\n\n[提示：无法提取第 ${item.index} 条用户消息。]\n\n---\n\n`;
+          if (userQuery) {
+            markdown += `## 👤 用户\n\n${userQuery}\n\n---\n\n`;
+          } else {
+            failedCount++;
+            markdown += `## 👤 用户\n\n[提示：无法提取第 ${item.index} 条用户消息。]\n\n---\n\n`;
+          }
         } else {
           const modelResponse = this.markdownConverter.extractModelResponse(item.element, { includeThoughts });
-          markdown += modelResponse
-            ? `## 🤖 Gemini\n\n${modelResponse}\n\n---\n\n`
-            : `## 🤖 Gemini\n\n[提示：无法提取第 ${item.index} 条模型回复。]\n\n---\n\n`;
+          if (modelResponse) {
+            markdown += `## 🤖 Gemini\n\n${modelResponse}\n\n---\n\n`;
+          } else {
+            failedCount++;
+            markdown += `## 🤖 Gemini\n\n[提示：无法提取第 ${item.index} 条模型回复。]\n\n---\n\n`;
+          }
         }
       }
 
-      return markdown;
+      return { markdown, failedCount };
     }
 
     async execute(selectedItems, exportMode, customFilename, options = {}) {
       const conversationTitle = FilenameService.getConversationTitle();
-      const markdown = this.buildMarkdown(selectedItems, conversationTitle, options);
+      const { markdown, failedCount } = this.buildMarkdown(selectedItems, conversationTitle, options);
+      const failSuffix = failedCount > 0 ? `（有 ${failedCount} 条消息提取失败）` : '';
+      const duration = failedCount > 0 ? 3800 : 2400;
 
       if (exportMode === 'clipboard') {
-        await Utils.exportToClipboard(markdown, CONFIG.THEME);
+        return await Utils.exportToClipboard(
+          markdown,
+          CONFIG.THEME,
+          `对话内容已复制到剪贴板${failSuffix}`,
+          duration
+        );
       } else {
         const filename = FilenameService.generate(customFilename, conversationTitle);
-        Utils.downloadMarkdown(markdown, filename, CONFIG.THEME);
+        Utils.downloadMarkdown(
+          markdown,
+          filename,
+          CONFIG.THEME,
+          `已导出 ${filename}.md${failSuffix}`,
+          duration
+        );
+        return { copied: false, pendingUserGesture: false };
       }
     }
   }
@@ -534,6 +556,7 @@
       this.panelUI = null;
       this.routeWatcher = null;
       this.skipRequested = false;
+      this.skipScrollRequested = false;
       this.isBusy = false;
       this.isHidden = false;
       this.mountTimer = null;
@@ -654,13 +677,18 @@
       btn.type = 'button';
       btn.title = Utils.isChineseLocale() ? '导出对话为 Markdown' : 'Export conversation as Markdown';
       btn.setAttribute('aria-label', btn.title);
-      btn.innerHTML = `${ICONS.EXPORT_GEMINI}<span class="chatmd-trigger-label">${label}</span>`;
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'chatmd-trigger-label';
+      labelSpan.textContent = label;
+      const iconEl = createIcon('EXPORT_GEMINI');
+      btn.replaceChildren(...(iconEl ? [iconEl, labelSpan] : [labelSpan]));
       this.button = btn;
-      this.buttonLabelEl = btn.querySelector('.chatmd-trigger-label');
+      this.buttonLabelEl = labelSpan;
 
       this.panelUI = new ScanPanelUI({
         theme: CONFIG.THEME,
         aiLabel: 'Gemini',
+        showThoughtsOption: true,
         anchorGetter: () => this.button,
         onClose: () => {
           this.skipRequested = true;
@@ -670,7 +698,11 @@
           this.startScanFlow({ showPanel: true });
         },
         onSkipScan: () => {
-          this.skipRequested = true;
+          this.skipScrollRequested = true;
+        },
+        onIncludeThoughtsChange: checked => {
+          this.currentSettings[STORAGE_KEYS.INCLUDE_THOUGHTS] = Boolean(checked);
+          SettingsService.saveSettings({ [STORAGE_KEYS.INCLUDE_THOUGHTS]: Boolean(checked) });
         },
         onItemFocus: item => {
           item.element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -801,11 +833,25 @@
       return { preset, customIds };
     }
 
-    async _scrollWithFallback(onProgress) {
+    _isAborted(startPathname) {
+      return this.skipRequested || location.pathname !== startPathname;
+    }
+
+    _cleanupAbortedFlow(startPathname) {
+      this.panelUI?.setScanning(false);
+      this.panelUI?.setExporting(false);
+      if (location.pathname !== startPathname) {
+        this.panelUI?.reset();
+        this.button?.classList.remove('chatmd-active');
+      }
+      Utils.hideToast();
+    }
+
+    async _scrollWithFallback(startPathname, onProgress) {
       let scrollWarning = '';
       try {
         await ScrollService.loadAllMessages({
-          shouldAbort: () => this.skipRequested,
+          shouldAbort: () => this.skipRequested || this.skipScrollRequested || location.pathname !== startPathname,
           onProgress
         });
       } catch (err) {
@@ -815,7 +861,10 @@
     }
 
     async handleTriggerClick() {
+      const startPathname = location.pathname;
       this.currentSettings = await SettingsService.getSettings();
+      if (location.pathname !== startPathname) return;
+
       if (this.currentSettings[STORAGE_KEYS.FORCE_SCAN_PANEL]) {
         await this.startScanFlow({ showPanel: true });
       } else {
@@ -825,27 +874,42 @@
 
     async startScanFlow({ showPanel = true } = {}) {
       if (this.isBusy) return;
+      const startPathname = location.pathname;
       this.isBusy = true;
       this.skipRequested = false;
-
-      this.currentSettings = await SettingsService.getSettings();
-
-      if (showPanel) {
-        this.panelUI.open();
-        this.panelUI.setExportMode(this.currentSettings[STORAGE_KEYS.DEFAULT_EXPORT_MODE]);
-        this.panelUI.setScanning(true, '正在加载消息...');
-        this.button.classList.add('chatmd-active');
-      }
+      this.skipScrollRequested = false;
 
       try {
-        const scrollWarning = await this._scrollWithFallback(count => {
-          if (this.panelUI.isOpen && this.panelUI.isScanning) {
+        this.currentSettings = await SettingsService.getSettings();
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
+        if (showPanel) {
+          this.panelUI.open();
+          this.panelUI.setExportMode(this.currentSettings[STORAGE_KEYS.DEFAULT_EXPORT_MODE]);
+          this.panelUI.setIncludeThoughts(Boolean(this.currentSettings[STORAGE_KEYS.INCLUDE_THOUGHTS]));
+          this.panelUI.setScanning(true, '正在加载消息...');
+          this.button.classList.add('chatmd-active');
+        }
+
+        const scrollWarning = await this._scrollWithFallback(startPathname, count => {
+          if (!this._isAborted(startPathname) && this.panelUI.isOpen && this.panelUI.isScanning) {
             this.panelUI.setScanning(true, `正在加载 (${count})...`);
           }
         });
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
 
         const items = this.scanner.scan(this.currentSettings[STORAGE_KEYS.PREVIEW_LENGTH]);
         const { preset, customIds } = await this._resolveInitialSelection(this.currentSettings);
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
 
         this.panelUI.setScanning(false);
         this.panelUI.setItems(items, preset, customIds);
@@ -858,6 +922,11 @@
         } else if (scrollWarning) {
           Utils.showToast('已扫描当前消息', 2400, CONFIG.THEME);
         }
+      } catch (err) {
+        console.error('ChatMD Gemini scan error:', err);
+        if (!this._isAborted(startPathname)) {
+          this.panelUI.renderList('扫描消息时出现异常', '请刷新页面或点击右上角重新扫描');
+        }
       } finally {
         this.panelUI.setScanning(false);
         this.isBusy = false;
@@ -865,19 +934,27 @@
     }
 
     async startDirectFlow() {
+      const startPathname = location.pathname;
       this.isBusy = true;
       this.skipRequested = false;
+      this.skipScrollRequested = false;
       this.button.disabled = true;
       this.setButtonLabel(Utils.isChineseLocale() ? '扫描中...' : 'Scanning...');
 
       try {
         Utils.showToast('正在加载全部对话消息...', 0, CONFIG.THEME);
-        const scrollWarning = await this._scrollWithFallback();
+        const scrollWarning = await this._scrollWithFallback(startPathname);
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
         const items = this.scanner.scan(this.currentSettings[STORAGE_KEYS.PREVIEW_LENGTH]);
 
         if (items.length === 0) {
           this.panelUI.open();
           this.panelUI.setExportMode(this.currentSettings[STORAGE_KEYS.DEFAULT_EXPORT_MODE]);
+          this.panelUI.setIncludeThoughts(Boolean(this.currentSettings[STORAGE_KEYS.INCLUDE_THOUGHTS]));
           this.panelUI.setItems([], 'none');
           this.panelUI.renderList(
             '当前页面暂无对话消息',
@@ -889,6 +966,11 @@
         }
 
         const { preset, customIds } = await this._resolveInitialSelection(this.currentSettings);
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
         const selectedSet = new Set();
 
         if (Array.isArray(customIds)) {
@@ -905,6 +987,7 @@
         if (selectedItems.length === 0) {
           this.panelUI.open();
           this.panelUI.setExportMode(this.currentSettings[STORAGE_KEYS.DEFAULT_EXPORT_MODE]);
+          this.panelUI.setIncludeThoughts(Boolean(this.currentSettings[STORAGE_KEYS.INCLUDE_THOUGHTS]));
           this.panelUI.setItems(items, preset, customIds);
           this.button.classList.add('chatmd-active');
           Utils.showToast('请先选择消息', 2600, CONFIG.THEME);
@@ -923,8 +1006,10 @@
           { includeThoughts: Boolean(this.currentSettings[STORAGE_KEYS.INCLUDE_THOUGHTS]) }
         );
       } catch (error) {
-        console.error('ChatMD Gemini export error:', error);
-        Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        if (!this._isAborted(startPathname)) {
+          console.error('ChatMD Gemini export error:', error);
+          Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        }
       } finally {
         this.isBusy = false;
         this.button.disabled = false;
@@ -934,6 +1019,7 @@
 
     async handleConfirmedExport(mode, customFilename, selectedIds, preset) {
       if (this.isBusy) return;
+      const startPathname = location.pathname;
       const selectedSet = new Set(selectedIds);
       const selectedItems = this.panelUI.items.filter(item => selectedSet.has(item.id));
       if (selectedItems.length === 0) {
@@ -942,26 +1028,38 @@
       }
 
       this.isBusy = true;
+      this.skipRequested = false;
       this.panelUI.setExporting(true);
       this.button.disabled = true;
       this.setButtonLabel(Utils.isChineseLocale() ? '导出中...' : 'Exporting...');
 
       try {
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
         SettingsService.saveSettings({ [STORAGE_KEYS.LAST_PRESET]: preset });
         if (preset === 'custom') {
-          SettingsService.saveLastCustomSelection(location.pathname, selectedIds);
+          SettingsService.saveLastCustomSelection(startPathname, selectedIds);
         }
 
         await this.exportService.execute(selectedItems, mode, customFilename, {
           includeThoughts: Boolean(this.currentSettings[STORAGE_KEYS.INCLUDE_THOUGHTS])
         });
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
 
         this.panelUI.clearFilename();
         this.panelUI.close();
         this.button.classList.remove('chatmd-active');
       } catch (error) {
-        console.error('ChatMD Gemini export error:', error);
-        Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        if (!this._isAborted(startPathname)) {
+          console.error('ChatMD Gemini export error:', error);
+          Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        }
       } finally {
         this.isBusy = false;
         this.panelUI.setExporting(false);
@@ -997,6 +1095,7 @@
       SettingsService.getSettings().then(settings => {
         this.currentSettings = settings;
         applyVisibility(settings[STORAGE_KEYS.HIDE_EXPORT_BTN]);
+        this.panelUI?.setIncludeThoughts(Boolean(settings[STORAGE_KEYS.INCLUDE_THOUGHTS]));
       });
 
       if (chrome?.storage?.onChanged) {
@@ -1004,6 +1103,9 @@
           if (area !== 'sync') return;
           if (STORAGE_KEYS.HIDE_EXPORT_BTN in changes) {
             applyVisibility(changes[STORAGE_KEYS.HIDE_EXPORT_BTN].newValue);
+          }
+          if (STORAGE_KEYS.INCLUDE_THOUGHTS in changes) {
+            this.panelUI?.setIncludeThoughts(Boolean(changes[STORAGE_KEYS.INCLUDE_THOUGHTS].newValue));
           }
           for (const key of Object.keys(changes)) {
             if (key.startsWith('chatmd_')) {
@@ -1037,6 +1139,8 @@
     startRouteWatcher() {
       this.routeWatcher = new RouteWatcher(() => {
         this.skipRequested = true;
+        this.skipScrollRequested = true;
+        Utils.hideToast();
         this.panelUI?.reset();
         this.button?.classList.remove('chatmd-active');
         this.mountTrigger();

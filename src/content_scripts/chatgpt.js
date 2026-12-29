@@ -10,7 +10,7 @@
   const Common = window.ChatMDCommon;
   if (!Common) return;
 
-  const { STORAGE_KEYS, ICONS, Utils, SettingsService, RouteWatcher, ScanPanelUI } = Common;
+  const { STORAGE_KEYS, createIcon, Utils, SettingsService, RouteWatcher, ScanPanelUI } = Common;
 
   const CONFIG = {
     THEME: 'chatgpt',
@@ -630,6 +630,7 @@
 
     buildMarkdown(selectedItems, conversationTitle) {
       let markdown = this._buildMarkdownHeader(conversationTitle);
+      let failedCount = 0;
 
       for (let i = 0; i < selectedItems.length; i++) {
         const item = selectedItems[i];
@@ -637,29 +638,49 @@
 
         if (item.role === 'user') {
           const content = this.markdownConverter.extractUserMessage(item.element);
-          markdown += content
-            ? `## 👤 用户\n\n${content}\n\n---\n\n`
-            : `## 👤 用户\n\n[提示：无法提取第 ${item.index} 条用户消息。]\n\n---\n\n`;
+          if (content) {
+            markdown += `## 👤 用户\n\n${content}\n\n---\n\n`;
+          } else {
+            failedCount++;
+            markdown += `## 👤 用户\n\n[提示：无法提取第 ${item.index} 条用户消息。]\n\n---\n\n`;
+          }
         } else {
           const content = this.markdownConverter.extractAssistantMessage(item.element);
-          markdown += content
-            ? `## 🤖 ChatGPT\n\n${content}\n\n---\n\n`
-            : `## 🤖 ChatGPT\n\n[提示：无法提取第 ${item.index} 条模型回复。]\n\n---\n\n`;
+          if (content) {
+            markdown += `## 🤖 ChatGPT\n\n${content}\n\n---\n\n`;
+          } else {
+            failedCount++;
+            markdown += `## 🤖 ChatGPT\n\n[提示：无法提取第 ${item.index} 条模型回复。]\n\n---\n\n`;
+          }
         }
       }
 
-      return markdown;
+      return { markdown, failedCount };
     }
 
     async execute(selectedItems, exportMode, customFilename) {
       const conversationTitle = FilenameService.getConversationTitle();
-      const markdown = this.buildMarkdown(selectedItems, conversationTitle);
+      const { markdown, failedCount } = this.buildMarkdown(selectedItems, conversationTitle);
+      const failSuffix = failedCount > 0 ? `（有 ${failedCount} 条消息提取失败）` : '';
+      const duration = failedCount > 0 ? 3800 : 2400;
 
       if (exportMode === 'clipboard') {
-        await Utils.exportToClipboard(markdown, CONFIG.THEME);
+        return await Utils.exportToClipboard(
+          markdown,
+          CONFIG.THEME,
+          `对话内容已复制到剪贴板${failSuffix}`,
+          duration
+        );
       } else {
         const filename = FilenameService.generate(customFilename, conversationTitle);
-        Utils.downloadMarkdown(markdown, filename, CONFIG.THEME);
+        Utils.downloadMarkdown(
+          markdown,
+          filename,
+          CONFIG.THEME,
+          `已导出 ${filename}.md${failSuffix}`,
+          duration
+        );
+        return { copied: false, pendingUserGesture: false };
       }
     }
   }
@@ -674,6 +695,7 @@
       this.panelUI = null;
       this.routeWatcher = null;
       this.skipRequested = false;
+      this.skipScrollRequested = false;
       this.isBusy = false;
       this.isHidden = false;
       this.mountTimer = null;
@@ -788,9 +810,13 @@
       btn.type = 'button';
       btn.title = Utils.isChineseLocale() ? '导出对话为 Markdown' : 'Export conversation as Markdown';
       btn.setAttribute('aria-label', btn.title);
-      btn.innerHTML = `${ICONS.EXPORT_CHATGPT}<span class="chatmd-trigger-label">${label}</span>`;
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'chatmd-trigger-label';
+      labelSpan.textContent = label;
+      const iconEl = createIcon('EXPORT_CHATGPT');
+      btn.replaceChildren(...(iconEl ? [iconEl, labelSpan] : [labelSpan]));
       this.button = btn;
-      this.buttonLabelEl = btn.querySelector('.chatmd-trigger-label');
+      this.buttonLabelEl = labelSpan;
 
       this.panelUI = new ScanPanelUI({
         theme: CONFIG.THEME,
@@ -804,7 +830,7 @@
           this.startScanFlow({ showPanel: true });
         },
         onSkipScan: () => {
-          this.skipRequested = true;
+          this.skipScrollRequested = true;
         },
         onItemFocus: item => {
           item.element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -959,10 +985,24 @@
       return { preset, customIds };
     }
 
-    async _scrollWithFallback(onProgress) {
+    _isAborted(startPathname) {
+      return this.skipRequested || location.pathname !== startPathname;
+    }
+
+    _cleanupAbortedFlow(startPathname) {
+      this.panelUI?.setScanning(false);
+      this.panelUI?.setExporting(false);
+      if (location.pathname !== startPathname) {
+        this.panelUI?.reset();
+        this.button?.classList.remove('chatmd-active');
+      }
+      Utils.hideToast();
+    }
+
+    async _scrollWithFallback(startPathname, onProgress) {
       try {
         return await ScrollService.loadAllMessages({
-          shouldAbort: () => this.skipRequested,
+          shouldAbort: () => this.skipRequested || this.skipScrollRequested || location.pathname !== startPathname,
           onProgress
         });
       } catch (err) {
@@ -972,7 +1012,10 @@
     }
 
     async handleTriggerClick() {
+      const startPathname = location.pathname;
       this.currentSettings = await SettingsService.getSettings();
+      if (location.pathname !== startPathname) return;
+
       if (this.currentSettings[STORAGE_KEYS.FORCE_SCAN_PANEL]) {
         await this.startScanFlow({ showPanel: true });
       } else {
@@ -982,27 +1025,41 @@
 
     async startScanFlow({ showPanel = true } = {}) {
       if (this.isBusy) return;
+      const startPathname = location.pathname;
       this.isBusy = true;
       this.skipRequested = false;
-
-      this.currentSettings = await SettingsService.getSettings();
-
-      if (showPanel) {
-        this.panelUI.open();
-        this.panelUI.setExportMode(this.currentSettings[STORAGE_KEYS.DEFAULT_EXPORT_MODE]);
-        this.panelUI.setScanning(true, '正在加载消息...');
-        this.button.classList.add('chatmd-active');
-      }
+      this.skipScrollRequested = false;
 
       try {
-        const scrollResult = await this._scrollWithFallback(count => {
-          if (this.panelUI.isOpen && this.panelUI.isScanning) {
+        this.currentSettings = await SettingsService.getSettings();
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
+        if (showPanel) {
+          this.panelUI.open();
+          this.panelUI.setExportMode(this.currentSettings[STORAGE_KEYS.DEFAULT_EXPORT_MODE]);
+          this.panelUI.setScanning(true, '正在加载消息...');
+          this.button.classList.add('chatmd-active');
+        }
+
+        const scrollResult = await this._scrollWithFallback(startPathname, count => {
+          if (!this._isAborted(startPathname) && this.panelUI.isOpen && this.panelUI.isScanning) {
             this.panelUI.setScanning(true, `正在加载 (${count})...`);
           }
         });
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
 
         const items = this.scanner.scan(this.currentSettings[STORAGE_KEYS.PREVIEW_LENGTH]);
         const { preset, customIds } = await this._resolveInitialSelection(this.currentSettings);
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
 
         this.panelUI.setScanning(false);
         this.panelUI.setItems(items, preset, customIds);
@@ -1017,7 +1074,9 @@
         }
       } catch (err) {
         console.warn('[ChatMD]', err);
-        this.panelUI.renderList('扫描消息时出现异常', '请刷新页面或点击右上角重新扫描');
+        if (!this._isAborted(startPathname)) {
+          this.panelUI.renderList('扫描消息时出现异常', '请刷新页面或点击右上角重新扫描');
+        }
       } finally {
         this.panelUI.setScanning(false);
         this.isBusy = false;
@@ -1025,14 +1084,21 @@
     }
 
     async startDirectFlow() {
+      const startPathname = location.pathname;
       this.isBusy = true;
       this.skipRequested = false;
+      this.skipScrollRequested = false;
       this.button.disabled = true;
       this.setButtonLabel(Utils.isChineseLocale() ? '扫描中...' : 'Scanning...');
 
       try {
         Utils.showToast('正在加载全部对话消息...', 0, CONFIG.THEME);
-        const scrollResult = await this._scrollWithFallback();
+        const scrollResult = await this._scrollWithFallback(startPathname);
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
         const items = this.scanner.scan(this.currentSettings[STORAGE_KEYS.PREVIEW_LENGTH]);
 
         if (items.length === 0) {
@@ -1051,6 +1117,11 @@
         }
 
         const { preset, customIds } = await this._resolveInitialSelection(this.currentSettings);
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
         const selectedSet = new Set();
 
         if (Array.isArray(customIds)) {
@@ -1080,8 +1151,10 @@
           ''
         );
       } catch (error) {
-        console.warn('[ChatMD]', error);
-        Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        if (!this._isAborted(startPathname)) {
+          console.warn('[ChatMD]', error);
+          Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        }
       } finally {
         this.isBusy = false;
         this.button.disabled = false;
@@ -1091,6 +1164,7 @@
 
     async handleConfirmedExport(mode, customFilename, selectedIds, preset) {
       if (this.isBusy) return;
+      const startPathname = location.pathname;
       const selectedSet = new Set(selectedIds);
       const selectedItems = this.panelUI.items.filter(item => selectedSet.has(item.id));
       if (selectedItems.length === 0) {
@@ -1099,24 +1173,36 @@
       }
 
       this.isBusy = true;
+      this.skipRequested = false;
       this.panelUI.setExporting(true);
       this.button.disabled = true;
       this.setButtonLabel(Utils.isChineseLocale() ? '导出中...' : 'Exporting...');
 
       try {
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
+
         SettingsService.saveSettings({ [STORAGE_KEYS.LAST_PRESET]: preset });
         if (preset === 'custom') {
-          SettingsService.saveLastCustomSelection(location.pathname, selectedIds);
+          SettingsService.saveLastCustomSelection(startPathname, selectedIds);
         }
 
         await this.exportService.execute(selectedItems, mode, customFilename);
+        if (this._isAborted(startPathname)) {
+          this._cleanupAbortedFlow(startPathname);
+          return;
+        }
 
         this.panelUI.clearFilename();
         this.panelUI.close();
         this.button.classList.remove('chatmd-active');
       } catch (error) {
-        console.warn('[ChatMD]', error);
-        Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        if (!this._isAborted(startPathname)) {
+          console.warn('[ChatMD]', error);
+          Utils.showToast(`导出失败：${error.message}`, 3500, CONFIG.THEME);
+        }
       } finally {
         this.isBusy = false;
         this.panelUI.setExporting(false);
@@ -1189,8 +1275,20 @@
         }, CONFIG.TIMING.MOUNT_DEBOUNCE);
       };
 
-      const observer = new MutationObserver(() => {
-        if (needsMountUpdate()) {
+      const observer = new MutationObserver(mutations => {
+        if (this.mountTimer) return;
+        if (!this.button?.isConnected || this.button.classList.contains('chatmd-floating')) {
+          scheduleMount();
+          return;
+        }
+
+        const header = this.button.closest('#page-header, header');
+        const touchedHeader = mutations.some(m => {
+          const target = m.target;
+          if (!target || target.nodeType !== 1) return false;
+          return header ? header.contains(target) || target.contains(header) : target === document.body;
+        });
+        if (touchedHeader) {
           scheduleMount();
         }
       });
@@ -1201,6 +1299,8 @@
     startRouteWatcher() {
       this.routeWatcher = new RouteWatcher(() => {
         this.skipRequested = true;
+        this.skipScrollRequested = true;
+        Utils.hideToast();
         this.panelUI?.reset();
         this.button?.classList.remove('chatmd-active');
         window.setTimeout(() => this.mountTrigger(), 200);

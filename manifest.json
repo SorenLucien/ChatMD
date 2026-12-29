@@ -2,14 +2,10 @@
   "manifest_version": 3,
   "name": "ChatMD",
   "description": "将 Gemini 和 ChatGPT 对话导出为 Markdown，原生融入网页界面，完整保留 LaTeX 数学公式、代码块与排版格式。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "homepage_url": "https://github.com/SorenLucien/ChatMD",
   "permissions": [
     "storage"
-  ],
-  "host_permissions": [
-    "https://gemini.google.com/*",
-    "https://chatgpt.com/*"
   ],
   "icons": {
     "16": "icons/icon16.png",
